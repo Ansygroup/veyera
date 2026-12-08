@@ -553,8 +553,8 @@ export default function DealerDashboard() {
         {leads.length === 0 ? (
           <p className="muted small dealer-leads-empty">
             {t(
-              "Nothing yet. When a buyer taps “I'm interested” on one of your cars, it lands here with their number.",
-              "لسه مفيش. لما مشتري يدوس «أنا مهتم» على عربية من عربياتك، هيظهر هنا برقمه.",
+              "No enquiries yet. When a buyer taps “I'm interested”, their number lands here.",
+              "لسه مفيش استفسارات. أول ما حد يدوس «أنا مهتم» هيظهر هنا برقمه.",
             )}
           </p>
         ) : (
