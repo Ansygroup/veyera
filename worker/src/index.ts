@@ -39,6 +39,7 @@ import {
   setGeo,
   setLogo,
   sessionDealer,
+  setSlug,
   storedPassword,
   deleteDealerAccount,
   updateBrand,
@@ -337,6 +338,15 @@ async function saveBrand({ req, env }: Ctx): Promise<Response> {
   const name = (optionalString(body, "name", 80) ?? "").trim();
   if (name && name.length < 2) throw new HttpError(400, "name is too short");
   const city = (optionalString(body, "city", 80) ?? "").trim();
+  const wantedSlug = (optionalString(body, "slug", 60) ?? "").trim();
+  if (wantedSlug) {
+    try {
+      await setSlug(env.DB, dealer.id, wantedSlug);
+    } catch (err) {
+      if (err instanceof Conflict) return json({ error: "slug_taken", message: "اللينك ده محجوز لمعرض تاني" }, 409);
+      throw err;
+    }
+  }
   await updateBrand(env.DB, dealer.id, {
     name: name || before?.name || "",
     city,

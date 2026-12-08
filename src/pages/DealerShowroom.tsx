@@ -108,15 +108,14 @@ export default function DealerShowroom() {
       style={dealer.brand_color ? ({ "--accent": dealer.brand_color } as CSSProperties) : undefined}
     >
       <header className="showroom-head">
-        <div className="showroom-id">
-          <div className="showroom-brand">
-            {mark}
-            <div>
-              <p className="eyebrow">{t("Showroom", "معرض")}</p>
-              <h1 className="display-sm">{dealer.name}</h1>
-            </div>
+        <div className="showroom-brand">
+          {mark}
+          <div>
+            <p className="eyebrow">{t("Showroom", "معرض")}</p>
+            <h1 className="display-sm">{dealer.name}</h1>
           </div>
-          <div className="showroom-info">
+        </div>
+        <div className="showroom-info">
             <p>
               {cars.length} {t("cars in stock", "عربية في المخزون")}
               {dealer.city ? ` · ${dealer.city}` : ""}
@@ -153,7 +152,6 @@ export default function DealerShowroom() {
               </a>
             ) : null}
             </div>
-          </div>
         </div>
       </header>
 

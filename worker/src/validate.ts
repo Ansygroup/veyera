@@ -31,14 +31,29 @@ export function dealerName(body: Record<string, unknown>): string {
   return value;
 }
 
+const ARABIC_LATIN: Record<string, string> = {
+  "ا": "a", "أ": "a", "إ": "e", "آ": "aa", "ى": "a", "ئ": "e", "ؤ": "o",
+  "ب": "b", "ت": "t", "ث": "th", "ج": "g", "ح": "h", "خ": "kh", "د": "d",
+  "ذ": "z", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d",
+  "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "k", "ك": "k",
+  "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "a", "و": "w", "ي": "y",
+  "ء": "", "ـ": "",
+};
+
+/** A showroom's address on the web, made from its own name: Arabic is written
+ *  out in Latin letters so "معرض النيل" becomes "maard-alnyl" rather than a
+ *  row of dashes or a number. */
 export function slugify(name: string): string {
-  const base = name
+  const latin = name
     .toLowerCase()
+    .replace(/[\u0621-\u064A]/g, (ch) => ARABIC_LATIN[ch] ?? "")
     .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return base || "dealer";
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+  return latin || "showroom";
 }
 
 const AVAILABILITY = ["available", "reserved", "sold"] as const;

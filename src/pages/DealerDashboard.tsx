@@ -87,6 +87,7 @@ export default function DealerDashboard() {
   const [brand, setBrand] = useState<BrandDraft>({
     name: "",
     city: "",
+    slug: "",
     brand_color: "",
     address: "",
     hours: "",
@@ -100,6 +101,7 @@ export default function DealerDashboard() {
   const brandFrom = (d: Dealer): BrandDraft => ({
     name: d.name,
     city: d.city ?? "",
+    slug: d.slug ?? "",
     brand_color: d.brand_color ?? "",
     address: d.address ?? "",
     hours: d.hours ?? "",
@@ -418,6 +420,24 @@ export default function DealerDashboard() {
               <input value={brand.city} maxLength={80} onChange={(e) => setBrand({ ...brand, city: e.target.value })} />
             </label>
           </div>
+          <label className="field">
+            <span>{t("Your link", "لينك معرضك")}</span>
+            <div className="dealer-slug-row">
+              <span className="muted mono">/d/</span>
+              <input
+                value={brand.slug}
+                maxLength={60}
+                dir="ltr"
+                onChange={(e) => setBrand({ ...brand, slug: e.target.value })}
+              />
+            </div>
+            <span className="muted small">
+              {t(
+                "Latin letters, numbers and dashes. Changing it changes the link you sent your buyers.",
+                "حروف إنجليزي وأرقام وشرطات. لو غيرته، اللينك اللي بعته للمشتري بيتغير.",
+              )}
+            </span>
+          </label>
           <div className="dealer-form-row">
             <div className="field">
               <span>{t("Logo", "الشعار")}</span>

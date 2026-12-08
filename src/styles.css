@@ -1904,11 +1904,23 @@ button { cursor: pointer; }
 /* the showroom's own page: the stock grid takes the whole container, the
    contact buttons sit in the info column, and nothing trails past the content */
 .page.showroom { padding-bottom: 40px; }
+/* the masthead runs the full width of the page: the name on one side, the
+   details on the other, instead of a narrow column hugging the right edge */
+.showroom .showroom-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px 48px; align-items: start;
+  padding-bottom: 22px; border-bottom: 1px solid var(--line);
+}
+.showroom .showroom-info { margin-top: 0; }
+@media (max-width: 860px) {
+  .showroom .showroom-head { grid-template-columns: 1fr; gap: 16px; }
+}
 .showroom-info .showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
-.showroom .dgrid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-@media (max-width: 720px) { .showroom .dgrid { grid-template-columns: 1fr; } }
+.showroom .dgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 980px) { .showroom .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .showroom .dgrid { grid-template-columns: 1fr; } }
 /* one or two cars should not stretch into a wall-sized card */
-.showroom .dcard { max-width: 440px; }
+.showroom .dcard { max-width: 460px; }
 
 /* the showroom's own small footer: the dealer's details, never the platform's */
 .showroom-foot {
@@ -1923,3 +1935,5 @@ button { cursor: pointer; }
 
 .dealer-logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dealer-logo-thumb { width: 42px; height: 42px; border-radius: 12px; object-fit: contain; background: var(--glass-2); flex: none; }
+.dealer-slug-row { display: flex; align-items: center; gap: 8px; }
+.dealer-slug-row input { flex: 1; direction: ltr; text-align: left; }

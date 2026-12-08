@@ -51,6 +51,7 @@ export async function profileBySlug(db: D1Database, slug: string): Promise<Deale
 export type BrandInput = {
   name: string;
   city: string;
+  slug?: string;
   brand_color: string | null;
   address: string | null;
   map_url: string | null;
@@ -66,6 +67,16 @@ export async function updateBrand(db: D1Database, dealerId: string, brand: Brand
     )
     .bind(brand.name, brand.city, brand.brand_color, brand.address, brand.map_url, brand.whatsapp, brand.hours, brand.about, dealerId)
     .run();
+}
+
+/** Change the showroom's address on the web. A slug someone else already has is
+ *  refused rather than silently made into a near-copy. */
+export async function setSlug(db: D1Database, dealerId: string, wanted: string): Promise<string> {
+  const slug = slugify(wanted);
+  const taken = await db.prepare("SELECT id FROM dealers WHERE slug = ?").bind(slug).first<{ id: string }>();
+  if (taken && taken.id !== dealerId) throw new Conflict("slug taken");
+  await db.prepare("UPDATE dealers SET slug = ? WHERE id = ?").bind(slug, dealerId).run();
+  return slug;
 }
 
 export type LeadInput = { name: string; phone: string; carId: string | null; carTitle: string | null; message: string | null };
