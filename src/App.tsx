@@ -63,13 +63,17 @@ export default function App() {
     applyMeta(metaForPath(location.pathname));
   }, [location.pathname]);
 
+  // A dealer's showroom is their site, not a page inside Veyera: no platform
+  // header, footer, bottom nav or chat bubble there.
+  const bare = /^\/d\/[^/]+/.test(location.pathname);
+
   return (
     <>
       <a className="skip" href="#main">
         {t("Skip to content", "تخطَّ إلى المحتوى")}
       </a>
       <ScrollToTop />
-      <Header />
+      {bare ? null : <Header />}
       <main id="main">
         <div className="route" key={location.pathname}>
           <ErrorBoundary key={location.pathname}>
@@ -113,9 +117,9 @@ export default function App() {
           </ErrorBoundary>
         </div>
       </main>
-      <Footer />
-      <BottomNav />
-      <Concierge />
+      {bare ? null : <Footer />}
+      {bare ? null : <BottomNav />}
+      {bare ? null : <Concierge />}
       <Toast />
     </>
   );

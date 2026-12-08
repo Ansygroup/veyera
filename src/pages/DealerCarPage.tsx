@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ApiError,
@@ -10,11 +10,12 @@ import {
   type DealerCar,
 } from "../lib/dealerApi";
 import { useI18n } from "../lib/i18n";
+import { statusLabel } from "../lib/carStatus";
 
 export default function DealerCarPage() {
   const { id, slug } = useParams();
   const carId = id || slug || "";
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [car, setCar] = useState<DealerCar | null>(null);
   const [dealer, setDealer] = useState<Dealer | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -90,7 +91,10 @@ export default function DealerCarPage() {
   );
 
   return (
-    <div className="page detail dealer-detail">
+    <div
+      className="page detail dealer-detail showroom-accent"
+      style={dealer.brand_color ? ({ "--accent": dealer.brand_color } as CSSProperties) : undefined}
+    >
       <nav className="crumbs" aria-label={t("Breadcrumb", "مسار التنقل")}>
         <Link to={`/d/${dealer.slug}`}>{dealer.name}</Link>
         <span>/</span>
@@ -101,7 +105,7 @@ export default function DealerCarPage() {
         <div>
           <h1 className="display-sm">{title}</h1>
           <p className="detail-meta">
-            {fmtPrice(car.price, dealer.currency)} · {fmtKm(car.mileage)}
+            <bdi>{fmtPrice(car.price, dealer.currency)}</bdi> · <bdi>{fmtKm(car.mileage)}</bdi>
             {car.fuel ? ` · ${car.fuel}` : ""}
             {car.gearbox ? ` · ${car.gearbox}` : ""}
             {car.color ? ` · ${car.color}` : ""}
@@ -215,27 +219,35 @@ export default function DealerCarPage() {
             </div>
           ) : null}
 
-          {car.description ? <p className="detail-desc">{car.description}</p> : null}
+          {car.description ? (
+            <div className="detail-desc" dir="auto">
+              <p>{car.description}</p>
+            </div>
+          ) : null}
 
           <section className="panel">
             <div className="panel-head">
               <h2>{t("Specifications", "المواصفات")}</h2>
-              <span className="muted small mono">{car.status}</span>
+              <span className={`status-chip is-${car.status || "available"}`}>{statusLabel(car.status, lang)}</span>
             </div>
             <dl className="spec-grid">
               {[
-                [t("Year", "السنة"), `${car.year}`],
-                [t("Mileage", "المسافة"), fmtKm(car.mileage)],
-                [t("Fuel", "الوقود"), car.fuel || "—"],
-                [t("Gearbox", "الفتيس"), car.gearbox || "—"],
-                [t("Body", "الشكل"), car.body || "—"],
-                [t("Colour", "اللون"), car.color || "—"],
-                [t("Price", "السعر"), fmtPrice(car.price, dealer.currency)],
-                [t("Status", "الحالة"), car.status],
-              ].map(([k, v]) => (
+                [t("Year", "السنة"), car.year ? `${car.year}` : ""],
+                [t("Mileage", "المسافة"), car.mileage ? fmtKm(car.mileage) : ""],
+                [t("Fuel", "الوقود"), car.fuel],
+                [t("Gearbox", "الفتيس"), car.gearbox],
+                [t("Body", "الشكل"), car.body],
+                [t("Colour", "اللون"), car.color],
+                [t("Price", "السعر"), car.price ? fmtPrice(car.price, dealer.currency) : ""],
+                [t("Status", "الحالة"), statusLabel(car.status, lang)],
+              ]
+                .filter(([, value]) => value && value.trim() && value !== "—")
+                .map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>{v}</dd>
+                  <dd>
+                    <bdi>{v}</bdi>
+                  </dd>
                 </div>
               ))}
             </dl>

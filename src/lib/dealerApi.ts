@@ -53,6 +53,8 @@ export interface Dealer {
 }
 
 export type BrandDraft = {
+  name: string;
+  city: string;
   brand_color: string;
   address: string;
   hours: string;

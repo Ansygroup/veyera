@@ -319,7 +319,12 @@ async function saveBrand({ req, env }: Ctx): Promise<Response> {
   const address = optionalString(body, "address", 200) ?? "";
 
   const before = await profileById(env.DB, dealer.id);
+  const name = (optionalString(body, "name", 80) ?? "").trim();
+  if (name && name.length < 2) throw new HttpError(400, "name is too short");
+  const city = (optionalString(body, "city", 80) ?? "").trim();
   await updateBrand(env.DB, dealer.id, {
+    name: name || before?.name || "",
+    city,
     brand_color: color || null,
     address: address || null,
     map_url: mapUrl || null,
@@ -496,7 +501,16 @@ export default {
       }
       if (pathMatched) return json({ error: "method_not_allowed" }, 405);
       if (path.startsWith("/api/")) return json({ error: "not_found" }, 404);
-      if (env.ASSETS) return env.ASSETS.fetch(req);
+      if (env.ASSETS) {
+        const res = await env.ASSETS.fetch(req);
+        const type = res.headers.get("content-type") || "";
+        if (!type.includes("text/html")) return res;
+        // The shell names the current hashed bundle, so it must never be reused
+        // from a cache: a stale copy points at a bundle a later deploy removed.
+        const out = new Response(res.body, res);
+        out.headers.set("cache-control", "no-store, must-revalidate");
+        return out;
+      }
       return json({ error: "not_found" }, 404);
     } catch (err) {
       if (err instanceof HttpError) return json({ error: "bad_request", message: err.message }, err.status);

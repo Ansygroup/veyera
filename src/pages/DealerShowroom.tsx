@@ -9,9 +9,10 @@ import {
   type DealerCar,
 } from "../lib/dealerApi";
 import { useI18n } from "../lib/i18n";
+import { statusLabel } from "../lib/carStatus";
 
 export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currency: string; slug: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const first = car.images[0];
   return (
     <article className="dcard">
@@ -21,7 +22,7 @@ export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currenc
         ) : (
           <div className="dealer-car-noimg">{t("No photo yet", "من غير صورة")}</div>
         )}
-        {car.status !== "available" ? <span className="badge used">{car.status}</span> : null}
+        {car.status !== "available" ? <span className="badge used">{statusLabel(car.status, lang)}</span> : null}
       </Link>
       <div className="dcard-body">
         <h3>
@@ -29,9 +30,11 @@ export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currenc
             {car.year} {car.make} {car.model}
           </Link>
         </h3>
-        <p className="dcard-price">{fmtPrice(car.price, currency)}</p>
+        <p className="dcard-price">
+          <bdi>{fmtPrice(car.price, currency)}</bdi>
+        </p>
         <p className="muted small">
-          {fmtKm(car.mileage)}
+          <bdi>{fmtKm(car.mileage)}</bdi>
           {car.fuel ? ` · ${car.fuel}` : ""}
           {car.gearbox ? ` · ${car.gearbox}` : ""}
         </p>
@@ -42,7 +45,7 @@ export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currenc
 
 export default function DealerShowroom() {
   const { slug = "" } = useParams();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [dealer, setDealer] = useState<Dealer | null>(null);
   const [cars, setCars] = useState<DealerCar[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -113,23 +116,27 @@ export default function DealerShowroom() {
               <h1 className="display-sm">{dealer.name}</h1>
             </div>
           </div>
-          <p className="showroom-facts">
-            {dealer.city ? <span>{dealer.city}</span> : null}
-            <span>
+          <div className="showroom-info">
+            <p>
               {cars.length} {t("cars in stock", "عربية في المخزون")}
-            </span>
-            {dealer.hours ? <span dir="auto">{dealer.hours}</span> : null}
-          </p>
-          {dealer.address ? (
-            <p className="showroom-about" dir="auto">
-              {dealer.address}
+              {dealer.city ? ` · ${dealer.city}` : ""}
             </p>
-          ) : null}
-          {dealer.about ? (
-            <p className="showroom-about" dir="auto">
-              {dealer.about}
-            </p>
-          ) : null}
+            {dealer.hours ? (
+              <p dir="auto">
+                {t("Open", "المواعيد")}: {dealer.hours}
+              </p>
+            ) : null}
+            {dealer.address ? (
+              <p dir="auto">
+                {t("Address", "العنوان")}: {dealer.address}
+              </p>
+            ) : null}
+            {dealer.about ? (
+              <p dir="auto" className="showroom-about">
+                {dealer.about}
+              </p>
+            ) : null}
+          </div>
         </div>
         <div className="showroom-actions">
           {dealer.phone ? (

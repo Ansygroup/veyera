@@ -49,6 +49,8 @@ export async function profileBySlug(db: D1Database, slug: string): Promise<Deale
 }
 
 export type BrandInput = {
+  name: string;
+  city: string;
   brand_color: string | null;
   address: string | null;
   map_url: string | null;
@@ -59,8 +61,10 @@ export type BrandInput = {
 
 export async function updateBrand(db: D1Database, dealerId: string, brand: BrandInput): Promise<void> {
   await db
-    .prepare("UPDATE dealers SET brand_color = ?, address = ?, map_url = ?, whatsapp = ?, hours = ?, about = ? WHERE id = ?")
-    .bind(brand.brand_color, brand.address, brand.map_url, brand.whatsapp, brand.hours, brand.about, dealerId)
+    .prepare(
+      "UPDATE dealers SET name = ?, city = ?, brand_color = ?, address = ?, map_url = ?, whatsapp = ?, hours = ?, about = ? WHERE id = ?",
+    )
+    .bind(brand.name, brand.city, brand.brand_color, brand.address, brand.map_url, brand.whatsapp, brand.hours, brand.about, dealerId)
     .run();
 }
 

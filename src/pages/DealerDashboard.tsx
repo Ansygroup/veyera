@@ -14,6 +14,7 @@ import { useI18n } from "../lib/i18n";
 import { parseInventory } from "../lib/csvImport";
 import { waLink, type DealerLead } from "../lib/dealerApi";
 import { clearDealerSession, markDealerSignedIn } from "../lib/dealerSession";
+import { statusLabel } from "../lib/carStatus";
 
 const FUELS = ["Petrol", "Diesel", "Hybrid", "Electric", "LPG"];
 const GEARBOXES = ["Automatic", "Manual", "CVT", "Dual-clutch"];
@@ -84,6 +85,8 @@ export default function DealerDashboard() {
   const [importProblems, setImportProblems] = useState<{ line: number; reason: string }[]>([]);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [brand, setBrand] = useState<BrandDraft>({
+    name: "",
+    city: "",
     brand_color: "",
     address: "",
     hours: "",
@@ -95,6 +98,8 @@ export default function DealerDashboard() {
   const [brandBusy, setBrandBusy] = useState(false);
 
   const brandFrom = (d: Dealer): BrandDraft => ({
+    name: d.name,
+    city: d.city ?? "",
     brand_color: d.brand_color ?? "",
     address: d.address ?? "",
     hours: d.hours ?? "",
@@ -111,7 +116,7 @@ export default function DealerDashboard() {
         dealerApi.leads(),
       ]);
       setDealer(me);
-      setBrand((current) => (current.brand_color || current.address || current.hours ? current : brandFrom(me)));
+      setBrand((current) => (current.name || current.brand_color || current.address ? current : brandFrom(me)));
       setCars(list);
       setLeads(leadList || []);
       setError("");
@@ -405,13 +410,33 @@ export default function DealerDashboard() {
         <form className="dealer-form" onSubmit={saveBrand}>
           <div className="dealer-form-row">
             <label className="field">
-              <span>{t("Logo", "الشعار")}</span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => void pickLogo(e.target.files?.[0])}
-              />
+              <span>{t("Showroom name", "اسم المعرض")}</span>
+              <input value={brand.name} maxLength={80} required minLength={2} onChange={(e) => setBrand({ ...brand, name: e.target.value })} />
             </label>
+            <label className="field">
+              <span>{t("City", "المدينة")}</span>
+              <input value={brand.city} maxLength={80} onChange={(e) => setBrand({ ...brand, city: e.target.value })} />
+            </label>
+          </div>
+          <div className="dealer-form-row">
+            <div className="field">
+              <span>{t("Logo", "الشعار")}</span>
+              <label className="dealer-logo-add">
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => void pickLogo(e.target.files?.[0])}
+                  disabled={brandBusy}
+                />
+                <span>
+                  {brandBusy
+                    ? t("Uploading…", "برفع…")
+                    : dealer.logo_url
+                      ? t("Change the logo", "غيّر الشعار")
+                      : t("Upload a logo", "ارفع شعار")}
+                </span>
+              </label>
+            </div>
             <label className="field">
               <span>{t("Brand colour", "لون المعرض")}</span>
               <input
@@ -806,14 +831,16 @@ export default function DealerDashboard() {
                   ) : (
                     <div className="dealer-car-noimg">{t("No photo", "من غير صورة")}</div>
                   )}
-                  <span className={`badge ${car.status === "sold" ? "used" : "new"}`}>{car.status}</span>
+                  <span className={`badge ${car.status === "sold" ? "used" : "new"}`}>
+                    {statusLabel(car.status, lang)}
+                  </span>
                 </div>
                 <div className="dealer-car-body">
                   <h3>
                     {car.year} {car.make} {car.model}
                   </h3>
                   <p className="muted small">
-                    {fmtPrice(car.price, dealer.currency)} · {fmtKm(car.mileage)}
+                    <bdi>{fmtPrice(car.price, dealer.currency)}</bdi> · <bdi>{fmtKm(car.mileage)}</bdi>
                   </p>
                   <div className="dealer-car-actions">
                     <button className="btn btn-ghost" type="button" onClick={() => startEdit(car)}>
