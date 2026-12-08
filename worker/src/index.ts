@@ -565,6 +565,36 @@ async function health({ env }: Ctx): Promise<Response> {
   return json({ ok: true, dealers: Number(row?.n ?? 0) });
 }
 
+// ---------------------------------------------------------------- view counts
+
+const VIEWS_DDL =
+  "CREATE TABLE IF NOT EXISTS showroom_views (slug TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)";
+
+async function recordView({ env, params }: Ctx): Promise<Response> {
+  const slug = String(params.slug || "").trim().toLowerCase();
+  if (!/^[a-z0-9-]{2,64}$/.test(slug)) return json({ ok: false, error: "bad slug" }, 400);
+  await env.DB.prepare(VIEWS_DDL).run();
+  await env.DB.prepare(
+    "INSERT INTO showroom_views (slug, n, updated_at) VALUES (?, 1, ?) ON CONFLICT(slug) DO UPDATE SET n = n + 1, updated_at = excluded.updated_at",
+  )
+    .bind(slug, new Date().toISOString())
+    .run();
+  const row = await env.DB.prepare("SELECT n FROM showroom_views WHERE slug = ?").bind(slug).first<{ n: number }>();
+  return json({ slug, views: Number(row?.n ?? 0) });
+}
+
+async function listViews({ env }: Ctx): Promise<Response> {
+  await env.DB.prepare(VIEWS_DDL).run();
+  const rows = await env.DB.prepare("SELECT slug, n, updated_at FROM showroom_views ORDER BY slug").all<{
+    slug: string;
+    n: number;
+    updated_at: string;
+  }>();
+  const showrooms = rows.results ?? [];
+  const total = showrooms.reduce((sum, r) => sum + Number(r.n ?? 0), 0);
+  return json({ total, showrooms });
+}
+
 // ---------------------------------------------------------------- routing
 
 const ROUTES: [string, string, (ctx: Ctx) => Promise<Response>][] = [
@@ -590,6 +620,8 @@ const ROUTES: [string, string, (ctx: Ctx) => Promise<Response>][] = [
   ["POST", "/api/public/chat", publicChat],
   ["GET", "/media/:photoId", servePhoto],
   ["DELETE", "/api/dealer/account", deleteAccount],
+  ["POST", "/api/public/view/:slug", recordView],
+  ["GET", "/api/public/views", listViews],
   ["GET", "/api/health", health],
 ];
 

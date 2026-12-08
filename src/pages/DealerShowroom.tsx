@@ -57,6 +57,11 @@ export default function DealerShowroom() {
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
 
   useEffect(() => {
+    if (!slug) return;
+    fetch(`/api/public/view/${encodeURIComponent(slug)}`, { method: "POST", keepalive: true }).catch(() => {});
+  }, [slug]);
+
+  useEffect(() => {
     let alive = true;
     dealerApi
       .publicDealer(slug)

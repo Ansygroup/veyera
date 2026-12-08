@@ -28,8 +28,8 @@ export default function Home() {
           </div>
           <p className="mkp-price">
             {t(
-              "One-time build: $5,000. Then $29 a month.",
-              "التأسيس مرة واحدة: ٥٠٠٠ دولار. وبعدها ٢٩ دولار في الشهر.",
+              "One-time build: $5,000. The first five showrooms this month get it for $1,500. Then $29 a month for hosting, updates and support.",
+              "التأسيس مرة واحدة: ٥٠٠٠ دولار. وأول خمس معارض الشهر ده بـ١٥٠٠ دولار. وبعدها ٢٩ دولار في الشهر.",
             )}
           </p>
           <p className="mkp-price-note">
