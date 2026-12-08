@@ -261,7 +261,7 @@ export function greeting(ctx: AgentContext): AgentResult {
   return {
     text: ar
       ? `مرحبًا ${first} — أنا مساعد فييرا. أخبرني بميزانية أو نوع بدن أو المهمة التي يجب أن تؤديها السيارة، وسأعرض الإعلانات المطابقة وأجيب من البيانات الحقيقية. أستطيع أيضًا التحدث وصياغة رسائل.`
-      : `Hi ${first} — I'm the Veyra concierge. Tell me a budget, a body style or the job the car has to do, and I'll pull the matching listings and answer from the real data. I can also speak and draft emails.`,
+      : `Hi ${first} — I'm the Veyera concierge. Tell me a budget, a body style or the job the car has to do, and I'll pull the matching listings and answer from the real data. I can also speak and draft emails.`,
     cars: [],
     chips: ar
       ? ["كهرباء تحت 45k", "هاتش", "سبعة مقاعد", "قارن قائمتي", "احجز تجربة قيادة"]

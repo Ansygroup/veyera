@@ -32,7 +32,7 @@ describe("writing studio", () => {
 
   it("adds social hashtags", () => {
     const text = draft({ ...base, kind: "caption", tone: "concise" });
-    expect(text).toContain("#Veyra");
+    expect(text).toContain("#Veyera");
     expect(text).toContain(`#${car.body}`);
   });
 

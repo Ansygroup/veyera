@@ -32,13 +32,19 @@ export function setup(): Harness {
 export function call(
   env: Env,
   path: string,
-  init: { method?: string; body?: unknown; cookie?: string; raw?: { body: Uint8Array; contentType: string } } = {},
+  init: {
+    method?: string;
+    body?: unknown;
+    cookie?: string;
+    raw?: { body: Uint8Array; contentType: string };
+    form?: FormData;
+  } = {},
 ) {
   const headers: Record<string, string> = {};
   if (init.body !== undefined) headers["content-type"] = "application/json";
   if (init.cookie) headers.cookie = init.cookie;
   if (init.raw) headers["content-type"] = init.raw.contentType;
-  const body = init.raw ? init.raw.body : init.body === undefined ? undefined : JSON.stringify(init.body);
+  const body = init.form ?? (init.raw ? init.raw.body : init.body === undefined ? undefined : JSON.stringify(init.body));
   return worker.fetch(
     new Request(`https://veyera.test${path}`, {
       method: init.method ?? (body === undefined ? "GET" : "POST"),
@@ -51,9 +57,12 @@ export function call(
 
 export const cookieOf = (res: Response): string => (res.headers.get("set-cookie") ?? "").split(";")[0];
 
+/** Opens a dealer account the way the template's signup form does. */
 export async function signup(env: Env, email: string, name: string, password = "correct horse battery") {
-  const res = await call(env, "/api/auth/signup", { body: { email, name, password, code: TEST_CODE } });
+  const res = await call(env, "/api/dealer/register", {
+    body: { email, name, password, code: TEST_CODE, city: "الجيزة", phone: "+201000000001" },
+  });
   expect(res.status).toBe(201);
-  const body = (await res.json()) as { dealer: { id: string; slug: string } };
+  const body = (await res.json()) as { dealer: { id: string; slug: string; name: string } };
   return { dealer: body.dealer, cookie: cookieOf(res) };
 }

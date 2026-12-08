@@ -28,7 +28,7 @@ const defaults: Persisted = {
   orders: [],
   prefs: {
     name: "Alex Moreno",
-    location: "Denver, CO",
+    location: "Cairo, EG",
     units: "km",
     priceAlerts: true,
     weeklyDigest: false,

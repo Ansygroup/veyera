@@ -273,7 +273,7 @@ export default function VoiceAgent({ onClose }: { onClose: () => void }) {
           )}
           {turns.slice(-4).map((turn) => (
             <p key={turn.id} className={`voice-turn ${turn.role}`}>
-              <span>{turn.role === "you" ? t("You", "أنت") : t("Veyra", "فييرا")}</span>
+              <span>{turn.role === "you" ? t("You", "أنت") : t("Veyera", "فييرا")}</span>
               {turn.text}
             </p>
           ))}

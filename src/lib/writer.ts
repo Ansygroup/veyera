@@ -77,7 +77,7 @@ export function draft(opts: {
           : `${car.tagline} ${car.year} ${car.brand} ${car.model}, ${car.color.toLowerCase()} over ${car.seats} seats — ${money(car.price)} on the road.`,
         `Ask me for the inspection report or a test drive in ${car.brand} country.`,
         "",
-        ["#Veyra", `#${car.brand.replace(/\s+/g, "")}`, `#${car.body}`, "#UsedCarsDenver", "#CarOfTheDay"].join(" "),
+        ["#Veyera", `#${car.brand.replace(/\s+/g, "")}`, `#${car.body}`, "#UsedCarsDenver", "#CarOfTheDay"].join(" "),
       ].join("\n");
 
     case "dealer":

@@ -99,6 +99,7 @@ export default function Concierge() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [launcherReady, setLauncherReady] = useState(false);
   const [mode, setMode] = useState<"chat" | "write">("chat");
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>(loadChat);
@@ -317,6 +318,14 @@ export default function Concierge() {
   );
 
   const lastAi = [...msgs].reverse().find((m) => m.role === "ai");
+  // The launcher stays out of the way until the visitor has scrolled past the first screen.
+  useEffect(() => {
+    const onScroll = () => setLauncherReady(window.scrollY > 480);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const car = carBySlug(slug) ?? CARS[0];
 
   const generate = () => {
@@ -336,18 +345,18 @@ export default function Concierge() {
 
   return (
     <>
-      {!open && (
+      {!open && launcherReady && (
         <button
           type="button"
           className="concierge-launcher"
           onClick={() => setOpen(true)}
-          aria-label={t("Ask Veyra, the AI concierge", "اسأل فييرا، المساعد الذكي")}
+          aria-label={t("Ask Veyera, the AI concierge", "اسأل فييرا، المساعد الذكي")}
         >
           <span className="cl-icon" aria-hidden="true">
             <SparkIcon />
           </span>
           <span className="cl-text">
-            {t("Ask Veyra", "اسأل فييرا")}
+            {t("Ask Veyera", "اسأل فييرا")}
             <em>{t("AI · voice · writing", "AI · صوت · كتابة")}</em>
           </span>
           <span className="cl-dot" aria-hidden="true" />
@@ -359,7 +368,7 @@ export default function Concierge() {
           className="concierge"
           role="dialog"
           aria-modal="false"
-          aria-label={t("Veyra AI concierge", "مساعد فييرا الذكي")}
+          aria-label={t("Veyera AI concierge", "مساعد فييرا الذكي")}
         >
           <header className="vc-head">
             <span className="vc-avatar" aria-hidden="true">
@@ -367,7 +376,7 @@ export default function Concierge() {
               <i />
             </span>
             <div className="vc-who">
-              <strong>{mode === "chat" ? t("Veyra concierge", "مساعد فييرا") : t("Writing studio", "استوديو الكتابة")}</strong>
+              <strong>{mode === "chat" ? t("Veyera concierge", "مساعد فييرا") : t("Writing studio", "استوديو الكتابة")}</strong>
               <span className={listening ? "vc-state live" : "vc-state"}>
                 {listening ? t("Listening…", "أسمع…") : thinking ? t("Thinking…", "أفكر…") : mode === "chat" ? t("AI · local", "AI · محلي") : t("Drafts from live data", "مسودات من بيانات حية")}
               </span>
@@ -391,7 +400,7 @@ export default function Concierge() {
                   setVoiceOpen(true);
                 }}
                 aria-label={t("Open the voice agent", "فتح وكيل الصوت")}
-                title={t("Talk to Veyra", "تحدث إلى فييرا")}
+                title={t("Talk to Veyera", "تحدث إلى فييرا")}
               >
                 <WaveIcon />
               </button>
@@ -546,7 +555,7 @@ export default function Concierge() {
                   value={listening && interim ? interim : input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={listening ? t("Listening…", "أسمع…") : t("Ask about a car, a payment, a booking…", "اسأل عن سيارة، قسط، أو حجز…")}
-                  aria-label={t("Message the Veyra concierge", "رسالة إلى مساعد فييرا")}
+                  aria-label={t("Message the Veyera concierge", "رسالة إلى مساعد فييرا")}
                   autoComplete="off"
                 />
                 <button

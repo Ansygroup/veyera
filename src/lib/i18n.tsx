@@ -17,6 +17,12 @@ const KEY = "veyra.lang.v1";
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
     try {
+      const fromUrl = new URLSearchParams(window.location.search).get("lang");
+      if (fromUrl === "ar" || fromUrl === "en") return fromUrl;
+    } catch {
+      /* ignore */
+    }
+    try {
       return localStorage.getItem(KEY) === "ar" ? "ar" : "en";
     } catch {
       return "en";

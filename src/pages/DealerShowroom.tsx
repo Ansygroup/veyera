@@ -1,0 +1,167 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { Link, useParams } from "react-router-dom";
+import {
+  dealerApi,
+  fmtKm,
+  fmtPrice,
+  waLink,
+  type Dealer,
+  type DealerCar,
+} from "../lib/dealerApi";
+import { useI18n } from "../lib/i18n";
+
+export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currency: string; slug: string }) {
+  const { t } = useI18n();
+  const first = car.images[0];
+  return (
+    <article className="dcard">
+      <Link to={`/d/${slug}/car/${car.id}`} className="dcard-art">
+        {first ? (
+          <img src={first.url} alt={`${car.year} ${car.make} ${car.model}`} loading="lazy" />
+        ) : (
+          <div className="dealer-car-noimg">{t("No photo yet", "من غير صورة")}</div>
+        )}
+        {car.status !== "available" ? <span className="badge used">{car.status}</span> : null}
+      </Link>
+      <div className="dcard-body">
+        <h3>
+          <Link to={`/d/${slug}/car/${car.id}`}>
+            {car.year} {car.make} {car.model}
+          </Link>
+        </h3>
+        <p className="dcard-price">{fmtPrice(car.price, currency)}</p>
+        <p className="muted small">
+          {fmtKm(car.mileage)}
+          {car.fuel ? ` · ${car.fuel}` : ""}
+          {car.gearbox ? ` · ${car.gearbox}` : ""}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export default function DealerShowroom() {
+  const { slug = "" } = useParams();
+  const { t } = useI18n();
+  const [dealer, setDealer] = useState<Dealer | null>(null);
+  const [cars, setCars] = useState<DealerCar[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
+
+  useEffect(() => {
+    let alive = true;
+    dealerApi
+      .publicDealer(slug)
+      .then(({ dealer: d, cars: list }) => {
+        if (!alive) return;
+        setDealer(d);
+        setCars(list);
+        setState("ready");
+        document.title = [d.name, d.city].filter(Boolean).join(" — ") + " | Veyera";
+      })
+      .catch(() => alive && setState("missing"));
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  if (state === "loading") {
+    return (
+      <div className="page">
+        <p className="muted">{t("Loading the showroom…", "بجيب المعرض…")}</p>
+      </div>
+    );
+  }
+
+  if (state === "missing" || !dealer) {
+    return (
+      <div className="page notfound">
+        <h1 className="display-sm">{t("No showroom here.", "مفيش معرض بالاسم ده.")}</h1>
+        <p className="muted">
+          {t("The link may be wrong, or the showroom closed.", "يمكن اللينك غلط أو المعرض قفل.")}
+        </p>
+        <Link className="btn btn-primary" to="/buy">
+          {t("Browse the Veyera inventory", "شوف معرض فييرا")}
+        </Link>
+      </div>
+    );
+  }
+
+  const wa = waLink(
+    dealer.whatsapp || dealer.phone,
+    t(`Hello ${dealer.name}, I saw your stock on Veyera.`, `أهلاً ${dealer.name}، شفت مخزونكم على فييرا.`),
+  );
+
+  const mark = dealer.logo_url ? (
+    <img className="showroom-logo" src={dealer.logo_url} alt={dealer.name} />
+  ) : (
+    <span className="showroom-logo-letter" aria-hidden="true">
+      {dealer.name.trim().charAt(0)}
+    </span>
+  );
+
+  return (
+    <div
+      className="page showroom"
+      style={dealer.brand_color ? ({ "--accent": dealer.brand_color } as CSSProperties) : undefined}
+    >
+      <header className="showroom-head">
+        <div className="showroom-id">
+          <div className="showroom-brand">
+            {mark}
+            <div>
+              <p className="eyebrow">{t("Showroom", "معرض")}</p>
+              <h1 className="display-sm">{dealer.name}</h1>
+            </div>
+          </div>
+          <p className="showroom-facts">
+            {dealer.city ? <span>{dealer.city}</span> : null}
+            <span>
+              {cars.length} {t("cars in stock", "عربية في المخزون")}
+            </span>
+            {dealer.hours ? <span dir="auto">{dealer.hours}</span> : null}
+          </p>
+          {dealer.address ? (
+            <p className="showroom-about" dir="auto">
+              {dealer.address}
+            </p>
+          ) : null}
+          {dealer.about ? (
+            <p className="showroom-about" dir="auto">
+              {dealer.about}
+            </p>
+          ) : null}
+        </div>
+        <div className="showroom-actions">
+          {dealer.phone ? (
+            <a className="btn btn-ghost" href={`tel:${dealer.phone.replace(/\s+/g, "")}`}>
+              {t("Call", "اتصل")} {dealer.phone}
+            </a>
+          ) : null}
+          {wa ? (
+            <a className="btn btn-primary" href={wa} target="_blank" rel="noreferrer">
+              {t("WhatsApp", "واتساب")}
+            </a>
+          ) : null}
+          {dealer.map_url ? (
+            <a className="btn btn-ghost" href={dealer.map_url} target="_blank" rel="noreferrer">
+              {t("Open the map", "افتح الخريطة")}
+            </a>
+          ) : null}
+        </div>
+      </header>
+
+      {cars.length === 0 ? (
+        <div className="empty">
+          <h3>{t("Nothing in stock right now.", "مفيش عربيات في المخزون دلوقتي.")}</h3>
+          <p className="muted">{t("Check back soon.", "ابص تاني قريب.")}</p>
+        </div>
+      ) : (
+        <div className="dgrid">
+          {cars.map((car) => (
+            <DealerCarCard key={car.id} car={car} currency={dealer.currency} slug={dealer.slug} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

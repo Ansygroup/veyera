@@ -37,7 +37,7 @@ export const balanceSeries = (
 export const TERMS = [24, 36, 48, 60, 72, 84];
 
 export const LENDERS = [
-  { name: "Veyra Finance", apr: 4.9, fee: 0, note: "Best offer for this amount" },
+  { name: "Veyera Finance", apr: 4.9, fee: 0, note: "Best offer for this amount" },
   { name: "Front Range Credit Union", apr: 5.4, fee: 0, note: "Local, member owned" },
   { name: "Alpine Bank", apr: 5.9, fee: 95, note: "$95 origination" },
   { name: "Summit Auto Credit", apr: 6.7, fee: 0, note: "Soft check, no score impact" },

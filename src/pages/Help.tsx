@@ -33,7 +33,7 @@ const FAQ = (t: (en: string, ar: string) => string) => [
   {
     q: t("What if the car is still under warranty?", "ماذا لو كانت السيارة لا تزال تحت الضمان؟"),
     a: t(
-      "The remaining manufacturer warranty transfers to you automatically. Every car also leaves with a 12-month Veyra mechanical guarantee covering engine, gearbox and drivetrain.",
+      "The remaining manufacturer warranty transfers to you automatically. Every car also leaves with a 12-month Veyera mechanical guarantee covering engine, gearbox and drivetrain.",
       "ضمان الصانع المتبقي ينتقل إليك تلقائيًا. كل سيارة تغادر أيضًا مع ضمان فييرا الميكانيكي 12 شهرًا يغطي المحرك وناقل الحركة ونظام الدفع.",
     ),
   },

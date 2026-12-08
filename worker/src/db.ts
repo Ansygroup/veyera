@@ -20,6 +20,9 @@ export type Dealer = Pick<DealerRow, "id" | "email" | "name" | "slug">;
 /** The white-label fields a showroom page renders. Every one is optional: an
  * empty field means the dealer has not filled it in, never a made-up value. */
 export type DealerProfile = Dealer & {
+  city: string | null;
+  phone: string | null;
+  currency: string | null;
   brand_color: string | null;
   logo_type: string | null;
   address: string | null;
@@ -35,7 +38,7 @@ export type DealerProfile = Dealer & {
 };
 
 const PROFILE_COLUMNS =
-  "id, email, name, slug, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on, geo_lat, geo_lon, geo_query";
+  "id, email, name, slug, city, phone, currency, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on, geo_lat, geo_lon, geo_query";
 
 export async function profileById(db: D1Database, id: string): Promise<DealerProfile | null> {
   return (await db.prepare(`SELECT ${PROFILE_COLUMNS} FROM dealers WHERE id = ?`).bind(id).first<DealerProfile>()) ?? null;
@@ -157,6 +160,11 @@ export type CarRow = {
   mileage: number | null;
   notes: string;
   status: string;
+  description: string;
+  fuel: string;
+  gearbox: string;
+  body: string;
+  color: string;
   created_at: string;
   updated_at: string;
 };
@@ -170,6 +178,11 @@ export type CarInput = {
   mileage: number | null;
   notes: string;
   status: string;
+  description: string;
+  fuel: string;
+  gearbox: string;
+  body: string;
+  color: string;
 };
 
 export type PhotoRow = {
@@ -185,7 +198,7 @@ export type PhotoRow = {
 export const MAX_PHOTOS_PER_CAR = 6;
 export const MAX_PHOTO_BYTES = 900_000;
 export const CAR_COLUMNS =
-  "id, dealer_id, title, price, year, make, model, mileage, notes, status, created_at, updated_at";
+  "id, dealer_id, title, price, year, make, model, mileage, notes, status, description, fuel, gearbox, body, color, created_at, updated_at";
 
 export class Conflict extends Error {}
 
@@ -208,7 +221,7 @@ async function uniqueSlug(db: D1Database, name: string): Promise<string> {
 
 export async function createDealer(
   db: D1Database,
-  input: { email: string; name: string; password: string },
+  input: { email: string; name: string; password: string; city?: string; phone?: string; whatsapp?: string },
 ): Promise<Dealer> {
   const existing = await db.prepare("SELECT id FROM dealers WHERE email = ?").bind(input.email).first();
   if (existing) throw new Conflict("email already registered");
@@ -226,9 +239,21 @@ export async function createDealer(
 
   await db
     .prepare(
-      "INSERT INTO dealers (id, email, name, slug, city, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO dealers (id, email, name, slug, city, phone, whatsapp, currency, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(row.id, row.email, row.name, row.slug, "", row.password_hash, row.password_salt, row.created_at)
+    .bind(
+      row.id,
+      row.email,
+      row.name,
+      row.slug,
+      input.city ?? "",
+      input.phone ?? "",
+      input.whatsapp ?? "",
+      "EGP",
+      row.password_hash,
+      row.password_salt,
+      row.created_at,
+    )
     .run();
 
   return publicDealer(row);
@@ -332,17 +357,24 @@ export async function createCar(db: D1Database, dealerId: string, input: CarInpu
     make: input.make ?? "",
     model: input.model ?? "",
     mileage: input.mileage ?? 0,
+    notes: input.notes ?? "",
+    description: input.description ?? "",
+    fuel: input.fuel ?? "",
+    gearbox: input.gearbox ?? "",
+    body: input.body ?? "",
+    color: input.color ?? "",
+    status: input.status || "available",
     created_at: now,
     updated_at: now,
   };
   await db
     .prepare(
-      "INSERT INTO cars (id, dealer_id, title, price, year, make, model, mileage, notes, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO cars (id, dealer_id, title, price, year, make, model, mileage, notes, status, description, fuel, gearbox, body, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       row.id,
       row.dealer_id,
-      row.title,
+      carTitle(row),
       row.price,
       row.year,
       row.make,
@@ -350,6 +382,11 @@ export async function createCar(db: D1Database, dealerId: string, input: CarInpu
       row.mileage,
       row.notes,
       row.status,
+      row.description ?? "",
+      row.fuel ?? "",
+      row.gearbox ?? "",
+      row.body ?? "",
+      row.color ?? "",
       row.created_at,
       row.updated_at,
     )
@@ -364,22 +401,33 @@ export async function updateCar(
   carId: string,
   patch: Partial<CarInput>,
 ): Promise<CarRow | null> {
-  const sets: string[] = [];
-  const values: unknown[] = [];
-  for (const key of ["title", "price", "year", "make", "model", "mileage", "notes", "status"] as const) {
-    if (Object.prototype.hasOwnProperty.call(patch, key)) {
-      sets.push(`${key} = ?`);
-      const value = patch[key];
-      values.push(value === null && (key === "price" || key === "year") ? 0 : value === null && (key === "make" || key === "model") ? "" : value === null && key === "mileage" ? 0 : value);
-    }
-  }
-  sets.push("updated_at = ?");
-  values.push(new Date().toISOString());
-  const res = await db
-    .prepare(`UPDATE cars SET ${sets.join(", ")} WHERE id = ? AND dealer_id = ?`)
-    .bind(...values, carId, dealerId)
+  const current = await getCar(db, dealerId, carId);
+  if (!current) return null;
+  const next: CarRow = { ...current, ...patch };
+  next.title = carTitle(next);
+  await db
+    .prepare(
+      "UPDATE cars SET title = ?, price = ?, year = ?, make = ?, model = ?, mileage = ?, notes = ?, status = ?, description = ?, fuel = ?, gearbox = ?, body = ?, color = ?, updated_at = ? WHERE id = ? AND dealer_id = ?",
+    )
+    .bind(
+      next.title,
+      next.price ?? 0,
+      next.year ?? 0,
+      next.make,
+      next.model,
+      next.mileage ?? 0,
+      next.notes,
+      next.status,
+      next.description ?? "",
+      next.fuel ?? "",
+      next.gearbox ?? "",
+      next.body ?? "",
+      next.color ?? "",
+      new Date().toISOString(),
+      carId,
+      dealerId,
+    )
     .run();
-  if (!res.meta || Number(res.meta.changes) === 0) return null;
   return getCar(db, dealerId, carId);
 }
 
@@ -473,10 +521,10 @@ export async function findDealerBySlug(db: D1Database, slug: string): Promise<De
   );
 }
 
-/** Only cars the dealer chose to publish; drafts stay in the dashboard. */
+/** Every car the dealer has: a car added in the dashboard is on the page at once. */
 export async function listPublishedCars(db: D1Database, dealerId: string): Promise<CarRow[]> {
   const { results } = await db
-    .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE dealer_id = ? AND status = 'published' ORDER BY created_at DESC`)
+    .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE dealer_id = ? ORDER BY created_at DESC`)
     .bind(dealerId)
     .all<CarRow>();
   return (results ?? []).map(shapeCar);
@@ -495,4 +543,60 @@ export async function photoIdsByCar(db: D1Database, dealerId: string): Promise<M
     map.set(row.car_id, list);
   }
   return map;
+}
+
+/** "2022 Kia Sportage" — the one title every surface shows. */
+export function carTitle(car: { year: number | null; make: string; model: string }): string {
+  return [car.year || "", car.make || "", car.model || ""].map((part) => String(part).trim()).filter(Boolean).join(" ") || "Car";
+}
+
+export type LeadApiRow = LeadRow & { make: string | null; model: string | null; year: number | null };
+
+/** Leads with the car they are about, newest first, for the dashboard. */
+export async function leadsForApi(db: D1Database, dealerId: string, limit = 100): Promise<LeadApiRow[]> {
+  const res = await db
+    .prepare(
+      "SELECT l.*, c.make AS make, c.model AS model, c.year AS year FROM dealer_leads l LEFT JOIN cars c ON c.id = l.car_id WHERE l.dealer_id = ? ORDER BY l.created_at DESC LIMIT ?",
+    )
+    .bind(dealerId, limit)
+    .all<LeadApiRow>();
+  return res.results ?? [];
+}
+
+/** Which car a photo belongs to, scoped to its dealer. */
+export async function findPhotoCar(db: D1Database, dealerId: string, photoId: string): Promise<{ car_id: string } | null> {
+  return (
+    (await db
+      .prepare("SELECT car_id FROM car_photos WHERE id = ? AND dealer_id = ?")
+      .bind(photoId, dealerId)
+      .first<{ car_id: string }>()) ?? null
+  );
+}
+
+export async function clearLogo(db: D1Database, dealerId: string): Promise<void> {
+  await db.prepare("UPDATE dealers SET logo_type = NULL, logo_bytes = NULL WHERE id = ?").bind(dealerId).run();
+}
+
+/** One published car by id, with its dealer — what a buyer's link opens. */
+export async function getPublicCar(
+  db: D1Database,
+  carId: string,
+): Promise<{ car: CarRow; dealer: DealerProfile } | null> {
+  const car = await db
+    .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE id = ?`)
+    .bind(carId)
+    .first<CarRow>();
+  if (!car) return null;
+  const dealer = await profileById(db, car.dealer_id);
+  if (!dealer) return null;
+  return { car: shapeCar(car), dealer };
+}
+
+/** Published photo ids for one car, in order. */
+export async function photoIdsFor(db: D1Database, carId: string): Promise<string[]> {
+  const { results } = await db
+    .prepare("SELECT id FROM car_photos WHERE car_id = ? ORDER BY position ASC")
+    .bind(carId)
+    .all<{ id: string }>();
+  return (results ?? []).map((row) => row.id);
 }

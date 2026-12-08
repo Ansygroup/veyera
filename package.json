@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:site": "vite build --base=/ --outDir worker/site --emptyOutDir && rm -rf worker/site/previews"
   },
   "dependencies": {
     "react": "^18.3.1",

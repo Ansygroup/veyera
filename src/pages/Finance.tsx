@@ -45,7 +45,7 @@ export default function Finance() {
   return (
     <div className="page finance">
       <header className="page-head">
-        <p className="eyebrow">{t("Veyra Finance", "فييرا للتمويل")}</p>
+        <p className="eyebrow">{t("Veyera Finance", "فييرا للتمويل")}</p>
         <h1 className="display-sm">{t("Finance", "التمويل")}</h1>
         <p className="section-sub">
           {t(
@@ -147,7 +147,7 @@ export default function Finance() {
               <span>
                 {t("APR", "الفائدة")} <strong>{apr.toFixed(1)}%</strong>
                 <em className="muted small">
-                  {t("Best offer: 4.9% from Veyra Finance", "أفضل عرض: 4.9% من فييرا للتمويل")}
+                  {t("Best offer: 4.9% from Veyera Finance", "أفضل عرض: 4.9% من فييرا للتمويل")}
                 </em>
               </span>
               <input
@@ -265,7 +265,7 @@ export default function Finance() {
               className="btn btn-primary full"
               onClick={() => notify(t("Application started — a soft check only", "بدأت الطلب — فحص مبدئي فقط"))}
             >
-              {t("Apply with Veyra", "قدّم مع فييرا")}
+              {t("Apply with Veyera", "قدّم مع فييرا")}
             </button>
             <p className="price-note">
               {t("A soft check — it never touches your credit score.", "فحص مبدئي — لا يؤثر على سجل الائتمان.")}

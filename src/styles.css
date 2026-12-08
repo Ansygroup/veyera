@@ -101,6 +101,13 @@ button { cursor: pointer; }
 .skip:focus { transform: translateY(0); }
 [dir="rtl"] .skip { left: auto; right: 8px; }
 
+/* Arabic: no tracking, no uppercase, and a face that actually has Arabic glyphs */
+[dir="rtl"] body { font-family: "IBM Plex Sans Arabic", "Urbanist", system-ui, sans-serif; }
+[dir="rtl"] * { letter-spacing: 0 !important; text-transform: none !important; }
+[dir="rtl"] .mono,
+[dir="rtl"] .mkp-card-phone,
+[dir="rtl"] .num { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+
 .rail > *, .grid > * {
   animation: rise 0.5s var(--ease) both;
 }
@@ -1640,3 +1647,225 @@ button { cursor: pointer; }
 [dir="rtl"] .price-box .big-number,
 [dir="rtl"] .sell-range { direction: ltr; text-align: right; }
 
+
+/* ---------- dealer platform ---------- */
+.dealer-auth { max-width: 720px; }
+.dealer-form { margin-top: 18px; }
+.dealer-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
+.dealer-form-actions { display: flex; gap: 10px; margin-top: 6px; }
+.dealer-switch { margin-top: 14px; }
+.dealer-error {
+  border: 1px solid rgba(255, 96, 96, 0.45);
+  background: rgba(255, 96, 96, 0.08);
+  color: #ffb4b4;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+.dealer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.dealer-head-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.dealer-note {
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px dashed var(--line-2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin: 14px 0 4px;
+  word-break: break-all;
+}
+.dealer-link {
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  padding: 14px 16px 15px;
+  margin: 16px 0 6px;
+  background: rgba(255,255,255,0.03);
+}
+.dealer-link-new {
+  border-color: color-mix(in srgb, var(--accent, #6ee7a8) 55%, transparent);
+  background: color-mix(in srgb, var(--accent, #6ee7a8) 9%, transparent);
+}
+.dealer-link-label { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.dealer-link-new .dealer-link-label { color: var(--text, #fff); }
+.dealer-link-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dealer-link-url {
+  font-size: 13.5px;
+  color: var(--text, #fff);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-2);
+  padding-bottom: 1px;
+  word-break: break-all;
+}
+.dealer-link-url:hover { border-color: var(--accent, #6ee7a8); }
+.dealer-import { margin: 12px 0 4px; display: grid; gap: 10px; }
+.dealer-import-box {
+  width: 100%;
+  min-height: 130px;
+  font-family: var(--mono, monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: rgba(0,0,0,0.25);
+  color: var(--text, #fff);
+  resize: vertical;
+}
+.dealer-import-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dealer-import-problems { margin: 0; padding-left: 18px; color: #ffb4a8; font-size: 12.5px; display: grid; gap: 3px; }
+.lead-form { margin: 14px 0 6px; display: grid; gap: 12px; }
+.lead-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lead-form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.lead-done { margin: 14px 0 6px; display: grid; gap: 8px; justify-items: start; }
+.lead-done-title { font-size: 17px; font-weight: 600; margin: 0; }
+@media (max-width: 640px) { .lead-form-row { grid-template-columns: 1fr; } }
+.dealer-leads { margin: 18px 0 6px; }
+.dealer-leads-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.dealer-leads-head h2 { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.dealer-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--danger, #e5484d); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1; }
+.dealer-leads-empty { margin: 0; }
+.dealer-lead-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dealer-lead { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--glass); }
+.dealer-lead.is-new { border-color: var(--danger, #e5484d); background: color-mix(in srgb, var(--danger, #e5484d) 7%, transparent); }
+.dealer-lead-main { display: grid; gap: 3px; }
+.dealer-lead-name { font-weight: 600; display: flex; align-items: center; gap: 8px; margin: 0; }
+.dealer-lead-new { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--danger, #e5484d); }
+.dealer-lead-msg { margin: 2px 0; font-size: 13.5px; }
+.dealer-lead-actions { display: flex; gap: 8px; align-items: center; }
+.dealer-toolbar { display: flex; align-items: center; gap: 14px; margin: 16px 0 4px; flex-wrap: wrap; }
+.dealer-list { margin-top: 26px; }
+.dealer-cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.dealer-car { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--glass); display: flex; flex-direction: column; }
+.dealer-car-art { position: relative; aspect-ratio: 16 / 10; background: rgba(255,255,255,0.04); }
+.dealer-car-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dealer-car-art .badge { position: absolute; top: 10px; left: 10px; }
+.dealer-car-body { padding: 13px 14px 15px; display: grid; gap: 5px; }
+.dealer-car-body h3 { font-size: 15.5px; font-weight: 600; letter-spacing: -0.02em; }
+.dealer-car-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
+.dealer-car-actions .btn { padding: 6px 10px; font-size: 12px; }
+.dealer-car-actions .danger { color: #ff9c9c; }
+.dealer-car-noimg { display: grid; place-items: center; height: 100%; min-height: 120px; color: var(--muted); font-size: 12px; }
+.dealer-car-noimg.big { min-height: 320px; border: 1px dashed var(--line-2); border-radius: var(--radius); }
+.dealer-photos { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
+.dealer-photos-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 10px; flex-wrap: wrap; }
+.dealer-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.dealer-photo-grid figure { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.dealer-photo-grid figure.first { outline: 2px solid var(--lime); }
+.dealer-photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dealer-photo-grid button {
+  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+  border: 0; background: rgba(0,0,0,0.65); color: #fff; cursor: pointer; line-height: 1;
+}
+.dealer-photo-add {
+  display: grid; place-items: center; aspect-ratio: 4 / 3; border: 1px dashed var(--line-2);
+  border-radius: 10px; cursor: pointer; font-size: 12px; color: var(--muted); text-align: center; padding: 6px;
+}
+.dealer-photo-add input { display: none; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 22px; }
+.dcard { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--glass); }
+.dcard-art { display: block; position: relative; aspect-ratio: 16 / 10; background: rgba(255,255,255,0.04); }
+.dcard-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dcard-art .badge { position: absolute; top: 10px; left: 10px; }
+.dcard-body { padding: 13px 14px 16px; }
+.dcard-body h3 { font-size: 15.5px; font-weight: 600; letter-spacing: -0.02em; }
+.dcard-price { font-family: var(--mono, monospace); font-size: 14px; color: var(--lime); margin: 4px 0 3px; }
+.showroom-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.dealer-hero { width: 100%; border-radius: var(--radius); display: block; object-fit: cover; max-height: 520px; }
+.dealer-thumbs { display: flex; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
+.dealer-thumbs button { width: 88px; height: 62px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: none; cursor: pointer; }
+.dealer-thumbs button.on { outline: 2px solid var(--lime); }
+.dealer-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dealer-contact-rows { display: grid; gap: 9px; margin: 12px 0 16px; font-size: 13.5px; }
+.dealer-contact-rows a { color: var(--text); text-decoration: none; }
+.dealer-contact-rows a:hover { color: var(--lime); }
+@media (max-width: 720px) {
+  .dealer-head, .showroom-head { flex-direction: column; }
+  .dealer-cars, .dgrid { grid-template-columns: 1fr; }
+  .dealer-hero { max-height: 260px; }
+}
+
+/* Marketplace */
+.mk-home { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+.mk-hero { padding: 18px 0 6px; }
+.mk-eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: #e2ff66; margin: 0 0 10px; }
+.mk-hero h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.05; margin: 0 0 12px; color: #f4f5f6; }
+.mk-lede { max-width: 620px; color: #a8abad; margin: 0 0 22px; font-size: 16px; line-height: 1.5; }
+.mk-browser { margin-top: 8px; }
+.mk-search { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.mk-search input { flex: 1 1 320px; min-width: 220px; background: #141617; border: 1px solid #2a2d2f; color: #f4f5f6; border-radius: 10px; padding: 13px 15px; font-size: 15px; }
+.mk-search select, .mk-filters select { background: #141617; border: 1px solid #2a2d2f; color: #d7d9da; border-radius: 10px; padding: 11px 12px; font-size: 14px; }
+.mk-go { background: #e2ff66; color: #10120f; border-radius: 10px; padding: 13px 22px; font-weight: 700; text-decoration: none; }
+.mk-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.mk-clear { background: transparent; border: 1px solid #2a2d2f; color: #a8abad; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-size: 13px; }
+.mk-count { color: #8d9193; font-size: 13px; margin: 0 0 16px; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.mk-card { display: block; background: #121415; border: 1px solid #222527; border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+.mk-card:hover { border-color: #3b4042; transform: translateY(-2px); }
+.mk-thumb { position: relative; aspect-ratio: 4 / 3; background: #1b1e20; display: flex; align-items: center; justify-content: center; }
+.mk-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mk-nophoto { color: #6d7173; font-size: 13px; }
+.mk-year { position: absolute; top: 10px; left: 10px; background: rgba(12,13,14,.82); color: #e2ff66; font-size: 12px; padding: 4px 9px; border-radius: 999px; }
+.mk-body { padding: 14px 15px 16px; }
+.mk-body h3 { margin: 0 0 6px; font-size: 17px; color: #f4f5f6; }
+.mk-price { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: #e2ff66; }
+.mk-meta { margin: 0 0 6px; font-size: 13px; color: #a8abad; }
+.mk-dealer { margin: 0; font-size: 12px; color: #7e8284; }
+.mk-more { display: block; margin: 22px auto 0; background: #141617; border: 1px solid #2a2d2f; color: #e6e8e9; border-radius: 10px; padding: 12px 20px; cursor: pointer; font-size: 14px; }
+.mk-empty { border: 1px dashed #2a2d2f; border-radius: 14px; padding: 34px; text-align: center; color: #a8abad; }
+.mk-empty button { margin-top: 10px; background: #e2ff66; color: #10120f; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+.mk-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 44px; padding-top: 26px; border-top: 1px solid #222527; }
+.mk-strip h3 { margin: 0 0 6px; font-size: 15px; color: #f4f5f6; }
+.mk-strip p { margin: 0; font-size: 13px; color: #9a9e a0; line-height: 1.5; color: #9a9ea0; }
+.mk-strip a { color: #e2ff66; }
+@media (max-width: 640px) {
+  .mk-home { padding: 16px 14px 44px; }
+  .mk-search input { flex: 1 1 100%; }
+  .mk-go { flex: 1 1 100%; text-align: center; }
+  .mk-grid { grid-template-columns: 1fr; }
+}
+.mk-demo { border: 1px solid #3a3f2a; background: #171a12; color: #d7dcb8; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.5; margin: 0 0 14px; }
+
+.mkp { max-width: 1100px; margin: 0 auto; padding: 48px 20px 64px; }
+.mkp-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; }
+.mkp-lede { font-size: 17px; color: var(--muted); max-width: 46ch; margin: 0 0 10px; line-height: 1.55; }
+.mkp-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 22px 0 14px; }
+.mkp-price { font-size: 14px; color: var(--muted); margin: 0; }
+.mkp-price-note { font-size: 12.5px; line-height: 1.5; color: var(--muted); opacity: .8; margin: 6px 0 0; max-width: 46ch; }
+.mkp-card-wrap { display: grid; gap: 10px; justify-items: center; }
+.mkp-card { width: 100%; max-width: 380px; border: 1px solid var(--danger, #e5484d); border-radius: 16px; padding: 18px 18px 16px; background: color-mix(in srgb, var(--danger, #e5484d) 7%, transparent); display: grid; gap: 6px; }
+.mkp-card-eyebrow { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--danger, #e5484d); margin: 0; }
+.mkp-card-name { font-weight: 600; font-size: 17px; margin: 0; }
+.mkp-card-phone { font-size: 13px; color: var(--muted); margin: 0; }
+.mkp-card-msg { font-size: 14px; margin: 6px 0 0; }
+.mkp-card-car { font-size: 12.5px; color: var(--muted); margin: 0; }
+.mkp-card-btn { margin-top: 10px; display: inline-block; background: var(--accent, #c6f24e); color: #10130f; font-weight: 600; border-radius: 999px; padding: 10px 16px; font-size: 14px; width: fit-content; }
+.mkp-card-caption { font-size: 13px; color: var(--muted); margin: 0; text-align: center; }
+.mkp-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 56px; border-top: 1px solid var(--line); padding-top: 28px; }
+.mkp-points h2 { font-size: 15.5px; font-weight: 600; margin: 0 0 4px; }
+.mkp-points p { font-size: 13.5px; color: var(--muted); margin: 0; }
+@media (max-width: 860px) {
+  .mkp-hero { grid-template-columns: 1fr; gap: 28px; }
+  .mkp-points { grid-template-columns: 1fr; gap: 18px; margin-top: 36px; }
+  .mkp { padding: 28px 16px 48px; }
+}
+
+.footer-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.footer-links a { color: var(--muted); font-size: 13.5px; text-decoration: none; }
+.footer-links a:hover { color: var(--text, #fff); }
+
+/* ---------- a showroom wears its dealer's own colour ---------- */
+.showroom { --accent: var(--lime); }
+.showroom .eyebrow { color: var(--accent); }
+.showroom .btn-primary { background: var(--accent); color: var(--lime-ink); }
+.showroom .dcard-price { color: var(--accent); }
+.showroom-id { min-width: 0; }
+.showroom-brand { display: flex; align-items: center; gap: 14px; }
+.showroom-logo { width: 56px; height: 56px; border-radius: 16px; object-fit: contain; background: var(--glass-2); }
+.showroom-logo-letter { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; font-weight: 700; color: var(--lime-ink); background: var(--accent); }
+.showroom-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+.showroom-facts span + span::before { content: "·"; margin-inline-end: 16px; color: var(--line-2); }
+.showroom-about { max-width: 62ch; margin: 8px 0 0; color: var(--muted); line-height: 1.65; font-size: 14px; }
+.dealer-brand-logo { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.dealer-brand-logo img { width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: var(--glass-2); }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CARS, carBySlug, DELIVERY } from "../data/cars";
 import CarArt from "../components/CarArt";
+import DealerCarPage from "./DealerCarPage";
 import CarCard from "../components/CarCard";
 import { Sparkline } from "../components/Charts";
 import { money, km, shortDate } from "../lib/format";
@@ -33,6 +34,10 @@ export default function CarDetail() {
     new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10),
   );
   const [slot, setSlot] = useState("10:30");
+
+  if (!car && slug.startsWith("car_")) {
+    return <DealerCarPage />;
+  }
 
   if (!car) {
     return (
@@ -261,7 +266,7 @@ export default function CarDetail() {
               <strong>{money(monthly, true)}/mo</strong>
               <p className="muted small">
                 {t(
-                  `${TERM} months, ${money(DOWN)} down, ${APR}% APR from Veyra Finance.`,
+                  `${TERM} months, ${money(DOWN)} down, ${APR}% APR from Veyera Finance.`,
                   `${TERM} شهرًا، دفعة أولى ${money(DOWN)}، فائدة ${APR}% من فييرا للتمويل.`,
                 )}{" "}
                 <Link to={`/finance/calculator?car=${car.slug}`}>

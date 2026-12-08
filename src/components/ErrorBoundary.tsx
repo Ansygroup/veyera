@@ -17,7 +17,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Veyra page error:", error, info.componentStack);
+    console.error("Veyera page error:", error, info.componentStack);
   }
 
   render() {

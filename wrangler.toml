@@ -7,3 +7,12 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "veyera-db"
 database_id = "82873f28-095f-4af8-a5c0-8d4a5fce5d94"
+
+# The Veyera template build, served by this same Worker. API and photo routes go
+# to the script first; everything else is a file, and an unknown path gets the
+# app shell so /dashboard and /d/<slug> work on a hard refresh.
+[assets]
+directory = "./worker/site"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*"]

@@ -59,55 +59,55 @@ const carJsonLd = (car: Car) => ({
 const PAGES: { test: RegExp; title: string; description: string }[] = [
   {
     test: /^\/buy/,
-    title: "Inventory — Veyra",
+    title: "Inventory — Veyera",
     description:
       "Twelve inspected cars near Denver with open pricing, a 140-point check and a seven-day money-back guarantee.",
   },
   {
     test: /^\/saved\/compare/,
-    title: "Compare cars — Veyra",
+    title: "Compare cars — Veyera",
     description: "Compare price, power, drivetrain and running costs side by side.",
   },
   {
     test: /^\/saved/,
-    title: "Saved cars — Veyra",
+    title: "Saved cars — Veyera",
     description: "The cars you are watching, with price-drop alerts on Pro.",
   },
   {
     test: /^\/finance/,
-    title: "Finance — Veyra",
+    title: "Finance — Veyera",
     description:
       "Work out a monthly payment, compare four lenders and follow your order from deposit to delivery.",
   },
   {
     test: /^\/pro/,
-    title: "Veyra Pro",
+    title: "Veyera Pro",
     description: "Price alerts, full history reports and 48-hour holds for $9 a month.",
   },
   {
     test: /^\/drives/,
-    title: "Test drives — Veyra",
+    title: "Test drives — Veyera",
     description: "Book a 45-minute test drive at the Denver hub. No deposit, no salesperson.",
   },
   {
     test: /^\/sell/,
-    title: "Sell your car — Veyra",
+    title: "Sell your car — Veyera",
     description:
       "Get an instant estimate, then a 20-minute appraisal at the Denver hub. Payment the same day.",
   },
   {
     test: /^\/settings/,
-    title: "Settings — Veyra",
+    title: "Settings — Veyera",
     description: "Your details, units, alerts and demo data.",
   },
   {
     test: /^\/help/,
-    title: "Help — Veyra",
+    title: "Help — Veyera",
     description: "Delivery, returns, warranty and finance questions, answered by people.",
   },
   {
     test: /^\/$/,
-    title: "Veyra — Find your best dream car",
+    title: "Veyera — Find your best dream car",
     description:
       "A calmer way to buy a car: every listing inspected at 140 points, priced in the open and delivered to your door.",
   },
@@ -117,7 +117,7 @@ export function metaForPath(path: string): Meta {
   if (path.startsWith("/car/")) {
     const car = carBySlug(path.split("/")[2] ?? "");
     if (car) {
-      const title = `${car.year} ${car.brand} ${car.model} — ${money(car.price)} | Veyra`;
+      const title = `${car.year} ${car.brand} ${car.model} — ${money(car.price)} | Veyera`;
       return {
         title,
         description: `${car.tagline} ${car.power} hp, ${car.seats} seats, ${car.fuel.toLowerCase()}. Inspected at 140 points, delivery included, ${money(car.price)}.`,
@@ -128,10 +128,10 @@ export function metaForPath(path: string): Meta {
   }
   const page = PAGES.find((p) => p.test.test(path));
   return {
-    title: page?.title ?? "Veyra — Showroom",
+    title: page?.title ?? "Veyera — Showroom",
     description:
       page?.description ??
-      "Veyra is a calmer way to buy a car: checked inventory, transparent pricing and finance you can see through.",
+      "Veyera is a calmer way to buy a car: checked inventory, transparent pricing and finance you can see through.",
     image: "/cars/vantis-gt-r.jpg",
   };
 }

@@ -49,7 +49,7 @@ export default function Pro() {
   return (
     <div className="page pro">
       <header className="pro-hero">
-        <p className="eyebrow">{t("Veyra Pro", "فييرا برو")}</p>
+        <p className="eyebrow">{t("Veyera Pro", "فييرا برو")}</p>
         <h1 className="display">{t("Decide slower.", "قرر بهدوء.")}</h1>
         <p className="section-sub">
           {t(

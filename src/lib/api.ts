@@ -1,9 +1,9 @@
-// Thin client for the Veyra backend (server/). Off by default: the app
+// Thin client for the Veyera backend (server/). Off by default: the app
 // still reads from localStorage. Flip USE_BACKEND to true and replace the
 // store calls with these helpers to move to a real backend.
 
 export const API_BASE = "http://127.0.0.1:8787";
-export const USE_BACKEND = true;
+export const USE_BACKEND = false;
 
 export async function apiGet<T>(path: string): Promise<T> {
   const r = await fetch(`${API_BASE}${path}`);

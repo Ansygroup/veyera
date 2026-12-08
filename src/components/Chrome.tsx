@@ -1,23 +1,24 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { useStore } from "../store";
-import { CARS } from "../data/cars";
 import { useI18n } from "../lib/i18n";
+import { isDealerSignedIn } from "../lib/dealerSession";
 
 export function Header() {
-  const { prefs, saved, compare } = useStore();
   const { t, lang, setLang } = useI18n();
+  const [signedIn] = useState(() => isDealerSignedIn());
   const links = [
-    { to: "/buy", label: t("Buy car", "شراء سيارة") },
-    { to: "/finance", label: t("Finance", "التمويل") },
-    { to: "/pro", label: "Pro" },
+    { to: "/cars", label: t("Cars", "السيارات") },
+    signedIn
+      ? { to: "/dashboard", label: t("Dashboard", "لوحة التحكم") }
+      : { to: "/signup", label: t("List your showroom", "أضف معرضك") },
   ];
 
   return (
     <header className="header">
       <div className="header-inner">
-        <Link to="/" className="brand" aria-label={t("Veyra home", "الصفحة الرئيسية لفييرا")}>
+        <Link to="/" className="brand" aria-label={t("Veyera home", "الصفحة الرئيسية لفييرا")}>
           <span className="brand-mark" aria-hidden="true" />
-          Veyra
+          Veyera
         </Link>
 
         <nav className="nav" aria-label={t("Main", "الرئيسية")}>
@@ -55,49 +56,22 @@ export function Header() {
           <button
             type="button"
             className="icon-btn vc-open"
-            aria-label={t("Ask Veyra, the AI concierge", "اسأل فييرا، المساعد الذكي")}
+            aria-label={t("Ask Veyera, the AI concierge", "اسأل فييرا، المساعد الذكي")}
             title={t("Ask the AI concierge (⌘K)", "اسأل المساعد الذكي (⌘K)")}
             onClick={() => window.dispatchEvent(new Event("veyra:concierge"))}
           >
             <SparkIcon />
           </button>
-          <Link className="loc" to="/settings">
-            <span className="loc-dot" />
-            <span className="loc-label">{t("Your location", "موقعك")}</span>
-            <strong>{prefs.location.split(",")[0]}</strong>
-          </Link>
-          <Link
-            className="icon-btn"
-            to="/saved"
-            aria-label={t(`Saved cars: ${saved.length}`, `السيارات المحفوظة: ${saved.length}`)}
-          >
-            <HeartIcon />
-            {saved.length > 0 && <span className="count">{saved.length}</span>}
-          </Link>
-          <Link
-            className="icon-btn"
-            to="/drives"
-            aria-label={t("Test drives", "تجارب القيادة")}
-          >
-            <CalendarIcon />
-          </Link>
-          <Link className="avatar" to="/settings" aria-label={t("Settings", "الإعدادات")}>
-            <span>{initialsOf(prefs.name)}</span>
-            <em>{compare.length} MF</em>
-          </Link>
         </div>
       </div>
       <div className="header-strip">
         <div className="header-strip-inner">
-          <span className="strip-brand">Veyra</span>
+          <span className="strip-brand">Veyera</span>
           <span className="strip-meta">
-            {t(
-              `${CARS.length} cars · checked and photographed`,
-              `${CARS.length} سيارة · مفحوصة ومصوّرة`,
-            )}
+            {t("Live demo · sample inventory", "نسخة تجريبية · مخزون نموذجي")}
           </span>
-          <Link to="/buy" className="strip-link">
-            {t("Browse inventory", "تصفّح المعرض")}
+          <Link to="/#stock" className="strip-link">
+            {t("Browse stock", "تصفّح المخزون")}
           </Link>
         </div>
       </div>
@@ -117,14 +91,11 @@ function SparkIcon() {
 }
 
 export function BottomNav() {
-  const { saved } = useStore();
   const { t } = useI18n();
   const items = [
     { to: "/", label: t("Home", "الرئيسية"), icon: <HomeIcon />, end: true },
-    { to: "/buy", label: t("Cars", "السيارات"), icon: <GridIcon /> },
-    { to: "/saved", label: t("Saved", "المحفوظة"), icon: <HeartIcon />, badge: saved.length },
-    { to: "/finance", label: t("Finance", "التمويل"), icon: <CalcIcon /> },
-    { to: "/settings", label: t("More", "المزيد"), icon: <DotsIcon /> },
+    { to: "/#stock", label: t("Cars", "السيارات"), icon: <GridIcon /> },
+    { to: "/dealer/register", label: t("List yours", "أضف معرضك"), icon: <DotsIcon /> },
   ];
   return (
     <nav className="bottom-nav" aria-label={t("Mobile", "الجوال")}>
@@ -137,7 +108,6 @@ export function BottomNav() {
         >
           <span className="bn-icon">
             {i.icon}
-            {i.badge ? <span className="count">{i.badge}</span> : null}
           </span>
           <span>{i.label}</span>
         </NavLink>
@@ -152,53 +122,23 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <span className="brand">Veyra</span>
+          <span className="brand">Veyera</span>
           <p>
             {t(
-              "A calmer way to buy a car. Every listing is inspected, priced in the open and delivered with a 7-day money-back guarantee.",
-              "طريقة أهدأ لشراء سيارة. كل سيارة مفحوصة، وبسعر معلن، وتُسلَّم مع ضمان استرجاع خلال 7 أيام.",
+              "Your showroom page on one link, and your buyers' enquiries on WhatsApp.",
+              "صفحة معرضك على لينك واحد، واستفسارات مشتريك على واتساب.",
             )}
           </p>
-          <div className="footer-loc">
-            <strong>Front Range Motors</strong>
-            <span>{t("Denver, Colorado · Open until 19:00", "دنفر، كولورادو · مفتوح حتى 19:00")}</span>
-          </div>
         </div>
-        <div className="footer-cols">
-          <div>
-            <h4>{t("Shop", "التسوق")}</h4>
-            <Link to="/buy">{t("All cars", "كل السيارات")}</Link>
-            <Link to="/buy?fuel=electric">{t("Electric", "كهربائية")}</Link>
-            <Link to="/buy?max=30000">{t("Under $30k", "أقل من 30 ألف $")}</Link>
-            <Link to="/saved/compare">{t("Compare", "المقارنة")}</Link>
-            <Link to="/sell">{t("Sell or trade in", "البيع أو الاستبدال")}</Link>
-          </div>
-          <div>
-            <h4>{t("Buying", "الشراء")}</h4>
-            <Link to="/finance/calculator">{t("Payment calculator", "حاسبة الأقساط")}</Link>
-            <Link to="/finance/offers">{t("Lender offers", "عروض الممولين")}</Link>
-            <Link to="/finance/orders">{t("My orders", "طلباتي")}</Link>
-            <Link to="/drives">{t("Test drives", "تجارب القيادة")}</Link>
-          </div>
-          <div>
-            <h4>Veyra</h4>
-            <Link to="/pro">{t("Veyra Pro", "فييرا برو")}</Link>
-            <Link to="/help">{t("Help & FAQ", "المساعدة والأسئلة")}</Link>
-            <Link to="/settings">{t("Settings", "الإعدادات")}</Link>
-            <Link to="/settings">{t("Your location", "موقعك")}</Link>
-          </div>
-        </div>
+        <nav className="footer-links" aria-label={t("Footer", "روابط")}>
+          <Link to="/">{t("Home", "الرئيسية")}</Link>
+          <Link to="/cars">{t("Cars", "العربيات")}</Link>
+          <Link to="/login">{t("Sign in", "دخول")}</Link>
+          <Link to="/signup">{t("Open a showroom", "افتح معرض")}</Link>
+        </nav>
       </div>
       <div className="footer-legal">
-        <span>
-          © {new Date().getFullYear()} Veyra Showroom. {t("A demo experience.", "تجربة تجريبية.")}
-        </span>
-        <span>
-          {t(
-            "Prices are sample data. Finance figures are illustrative, not an offer of credit.",
-            "الأسعار بيانات تجريبية. أرقام التمويل توضيحية وليست عرض تمويل.",
-          )}
-        </span>
+        <span>© 2026 Veyera</span>
       </div>
     </footer>
   );
@@ -270,14 +210,6 @@ function GridIcon() {
   );
 }
 
-function CalcIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-      <rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8 7.5h8M8 12h2m3 0h3M8 16.5h2m3 0h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function DotsIcon() {
   return (

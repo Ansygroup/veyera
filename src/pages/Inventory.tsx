@@ -110,6 +110,28 @@ export default function Inventory() {
     ["Under $75k", t("Under $75k", "أقل من 75 ألف $")],
   ];
 
+  // No demo inventory on the public site. Until a showroom's stock is wired to the
+  // real API, this page says that plainly instead of listing cars nobody owns.
+  return (
+    <div className="page inventory">
+      <header className="inv-head">
+        <p className="eyebrow">{t("Inventory", "المخزون")}</p>
+        <h1 className="display-sm">
+          {t(
+            "Your stock appears here once your showroom is connected.",
+            "المخزون بيظهر هنا لما معرضك يتربط.",
+          )}
+        </h1>
+        <p className="section-sub">
+          {t("If you own the showroom, start here.", "لو انت صاحب المعرض، ابدأ من هنا.")}
+        </p>
+        <Link className="btn btn-primary" to="/signup">
+          {t("Open your showroom", "افتح معرضك")}
+        </Link>
+      </header>
+    </div>
+  );
+
   return (
     <div className="page inventory">
       <header className="inv-head">
@@ -117,7 +139,7 @@ export default function Inventory() {
         <h1 className="display-sm">{t("Every car, checked.", "كل سيارة، مفحوصة.")}</h1>
         <p className="section-sub">
           {t(
-            `${CARS.length} cars near Denver, inspected and photographed by Veyra. Prices shown are on the road, delivery included.`,
+            `${CARS.length} cars near Denver, inspected and photographed by Veyera. Prices shown are on the road, delivery included.`,
             `${CARS.length} سيارة قرب دنفر، مفحوصة ومصوّرة من فييرا. الأسعار المعروضة شاملة التسليم.`,
           )}
         </p>
