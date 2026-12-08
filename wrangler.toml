@@ -1,4 +1,4 @@
-name = "veyera-api"
+name = "veyera-worker"
 main = "worker/src/index.ts"
 compatibility_date = "2026-12-01"
 
@@ -16,6 +16,13 @@ directory = "./worker/site"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/*"]
+
+# Photo storage. The production worker (veyera-worker, which serves
+# veyera.aiblogger.us.ci) has this binding; without it in the config a deploy
+# would drop it and photo serving would break.
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "282b735ccdf5491da1d5cfca32d0a17b"
 
 # Workers AI: the showroom assistant. No key, no other provider.
 [ai]
