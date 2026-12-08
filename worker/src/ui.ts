@@ -37,8 +37,12 @@ button.danger{background:transparent;color:var(--danger);border:1px solid var(--
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row > *{flex:1 1 180px}
 .car{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.car .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.car .thumbs img{width:84px;height:63px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.thumbs form{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0}
+.thumbs img{width:132px;height:99px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+img{max-width:100%;height:auto}
+.auth{max-width:460px;margin:32px auto 0}
+.auth h1{text-align:center}
 .pill{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .pill.live{color:var(--accent-ink);background:var(--accent);border-color:var(--accent);font-weight:700}
 .muted{color:var(--muted);font-size:14px}
@@ -68,7 +72,7 @@ const notice = (err?: string, ok?: string): string =>
 
 export function authPage(mode: "login" | "signup", error?: string): string {
   const isLogin = mode === "login";
-  const body = `<h1>${isLogin ? "تسجيل الدخول" : "افتح حساب معرض"}</h1>
+  const body = `<div class="auth"><h1>${isLogin ? "تسجيل الدخول" : "افتح حساب معرض"}</h1>
   ${notice(error)}
   <form class="card" method="post" action="/${isLogin ? "login" : "signup"}">
     ${isLogin ? "" : `<label for="name">اسم المعرض</label><input id="name" name="name" required maxlength="80" autocomplete="organization">`}
@@ -77,7 +81,7 @@ export function authPage(mode: "login" | "signup", error?: string): string {
     <input id="password" name="password" type="password" required minlength="8" autocomplete="${isLogin ? "current-password" : "new-password"}">
     <div style="margin-top:16px"><button type="submit">${isLogin ? "دخول" : "إنشاء الحساب"}</button></div>
   </form>
-  <p class="muted">${isLogin ? `معندكش حساب؟ <a href="/signup">افتح حساب معرض</a>` : `عندك حساب؟ <a href="/login">ادخل</a>`}</p>`;
+  <p class="muted">${isLogin ? `معندكش حساب؟ <a href="/signup">افتح حساب معرض</a>` : `عندك حساب؟ <a href="/login">ادخل</a>`}</p></div>`;
   return layout(isLogin ? "تسجيل الدخول" : "حساب معرض جديد", body);
 }
 
