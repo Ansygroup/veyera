@@ -583,6 +583,10 @@ const VISITS_DDL = [
   "CREATE INDEX IF NOT EXISTS preview_visits_slug_ts ON preview_visits (slug, ts)",
 ];
 
+// Our own egress addresses, in the database so the list can grow without a deploy.
+// INTERNAL_IPS in wrangler.toml stays as the seed and as a fallback.
+const IPS_DDL = "CREATE TABLE IF NOT EXISTS internal_ips (ip TEXT PRIMARY KEY, note TEXT, added_at TEXT NOT NULL)";
+
 // Anything that is a script rather than a person browsing. Our own checks run
 // from curl and from the cloud browser, so both land here as internal.
 const AUTOMATION_UA =
@@ -597,16 +601,29 @@ async function sha16(input: string): Promise<string> {
     .slice(0, 16);
 }
 
-function visitFacts(req: Request, env: Env) {
+async function internalIps(env: Env): Promise<string[]> {
+  const seed = String(env.INTERNAL_IPS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  try {
+    await env.DB.prepare(IPS_DDL).run();
+    const rows = await env.DB.prepare("SELECT ip FROM internal_ips").all<{ ip: string }>();
+    return [...new Set([...seed, ...(rows.results ?? []).map((r) => r.ip)])];
+  } catch {
+    return seed;
+  }
+}
+
+async function visitFacts(req: Request, env: Env) {
   const cf = (req as unknown as { cf?: Record<string, unknown> }).cf || {};
   const ip = String(cf.connectingIp || req.headers.get("cf-connecting-ip") || "");
   const ua = req.headers.get("user-agent") || "";
   const bot = (cf.botManagement as { score?: number } | undefined)?.score;
-  const listed = String(env.INTERNAL_IPS || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const internal = !ua || listed.includes(ip) || AUTOMATION_UA.test(ua);
+  // A load we made ourselves can say so: the preview beacon passes ?internal=1 through.
+  const marked = new URL(req.url).searchParams.get("internal") === "1";
+  const listed = await internalIps(env);
+  const internal = !ua || marked || listed.includes(ip) || AUTOMATION_UA.test(ua);
   return {
     ip,
     ua,
@@ -628,7 +645,7 @@ async function recordView({ req, env, params }: Ctx): Promise<Response> {
   // The visit log is extra detail: a failure here must not lose the count.
   try {
     for (const ddl of VISITS_DDL) await env.DB.prepare(ddl).run();
-    const facts = visitFacts(req, env);
+    const facts = await visitFacts(req, env);
     const salt = env.VISIT_SALT || "veyera-previews";
     const ipHash = facts.ip ? await sha16(`${salt}:${facts.ip}`) : null;
     await env.DB.prepare(
@@ -670,10 +687,7 @@ async function backfillVisits({ env, url }: Ctx): Promise<Response> {
   if (!key || url.searchParams.get("key") !== key) return json({ error: "not_found" }, 404);
   for (const ddl of VISITS_DDL) await env.DB.prepare(ddl).run();
   const salt = env.VISIT_SALT || "veyera-previews";
-  const ips = String(env.INTERNAL_IPS || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const ips = await internalIps(env);
   let fixed = 0;
   for (const ip of ips) {
     const h = await sha16(`${salt}:${ip}`);
@@ -683,6 +697,39 @@ async function backfillVisits({ env, url }: Ctx): Promise<Response> {
     fixed += Number((res as unknown as { meta?: { changes?: number } }).meta?.changes ?? 0);
   }
   return json({ fixed, internal_ips: ips.length });
+}
+
+/** Add, list or remove our own egress addresses. Changes take effect on the next visit. */
+async function manageInternalIps({ env, url, req }: Ctx): Promise<Response> {
+  const key = env.VISITS_KEY || "";
+  if (!key || url.searchParams.get("key") !== key) return json({ error: "not_found" }, 404);
+  await env.DB.prepare(IPS_DDL).run();
+  const ip = (url.searchParams.get("ip") || "").trim();
+  if (req.method === "POST") {
+    if (!/^[0-9a-fA-F:.]{3,45}$/.test(ip)) return json({ error: "bad ip" }, 400);
+    const note = (url.searchParams.get("note") || "").slice(0, 120);
+    await env.DB.prepare("INSERT INTO internal_ips (ip, note, added_at) VALUES (?, ?, ?) ON CONFLICT(ip) DO UPDATE SET note = excluded.note")
+      .bind(ip, note, new Date().toISOString())
+      .run();
+    const salt = env.VISIT_SALT || "veyera-previews";
+    const h = await sha16(`${salt}:${ip}`);
+    const res = await env.DB.prepare("UPDATE preview_visits SET is_internal = 1 WHERE ip_hash = ? AND is_internal = 0")
+      .bind(h)
+      .run();
+    const fixed = Number((res as unknown as { meta?: { changes?: number } }).meta?.changes ?? 0);
+    return json({ added: ip, backfilled: fixed });
+  }
+  if (req.method === "DELETE") {
+    if (!ip) return json({ error: "bad ip" }, 400);
+    await env.DB.prepare("DELETE FROM internal_ips WHERE ip = ?").bind(ip).run();
+    return json({ removed: ip });
+  }
+  const rows = await env.DB.prepare("SELECT ip, note, added_at FROM internal_ips ORDER BY added_at").all();
+  return json({
+    seed: String(env.INTERNAL_IPS || "").split(",").map((s) => s.trim()).filter(Boolean),
+    added: rows.results ?? [],
+    effective: await internalIps(env),
+  });
 }
 
 /** Internal vs external preview visits per showroom. Requires ?key=<VISITS_KEY>. */
@@ -750,6 +797,9 @@ const ROUTES: [string, string, (ctx: Ctx) => Promise<Response>][] = [
   ["GET", "/api/public/views", listViews],
   ["GET", "/api/public/visits", listVisits],
   ["POST", "/api/public/visits/backfill", backfillVisits],
+  ["GET", "/api/public/visits/ips", manageInternalIps],
+  ["POST", "/api/public/visits/ips", manageInternalIps],
+  ["DELETE", "/api/public/visits/ips", manageInternalIps],
   ["GET", "/api/health", health],
 ];
 
