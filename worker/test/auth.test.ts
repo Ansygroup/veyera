@@ -101,8 +101,8 @@ describe("tenant isolation", () => {
   it("returns only the signed-in dealer's cars, never another dealer's", async () => {
     const a = await signup(h.env, "a@example.com", "Dealer A");
     const b = await signup(h.env, "b@example.com", "Dealer B");
-    h.raw.prepare("INSERT INTO cars (id, dealer_id, title, price, created_at) VALUES (?, ?, ?, ?, ?)").run("car_a", a.dealer.id, "A car", 10000, "2026-01-01T00:00:00Z");
-    h.raw.prepare("INSERT INTO cars (id, dealer_id, title, price, created_at) VALUES (?, ?, ?, ?, ?)").run("car_b", b.dealer.id, "B car", 20000, "2026-01-02T00:00:00Z");
+    h.raw.prepare("INSERT INTO cars (id, dealer_id, title, make, model, year, price, mileage, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run("car_a", a.dealer.id, "A car", "Kia", "Sportage", 2020, 10000, 0, "draft", "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z");
+    h.raw.prepare("INSERT INTO cars (id, dealer_id, title, make, model, year, price, mileage, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run("car_b", b.dealer.id, "B car", "Kia", "Sportage", 2020, 20000, 0, "draft", "2026-01-02T00:00:00Z", "2026-01-02T00:00:00Z");
 
     const forA = (await (await call(h.env, "/api/dealer/cars", { cookie: a.cookie })).json()) as { cars: Array<{ id: string }> };
     const forB = (await (await call(h.env, "/api/dealer/cars", { cookie: b.cookie })).json()) as { cars: Array<{ id: string }> };
@@ -113,7 +113,7 @@ describe("tenant isolation", () => {
   it("ignores a dealer id the client tries to pass", async () => {
     const a = await signup(h.env, "a@example.com", "Dealer A");
     const b = await signup(h.env, "b@example.com", "Dealer B");
-    h.raw.prepare("INSERT INTO cars (id, dealer_id, title, price, created_at) VALUES (?, ?, ?, ?, ?)").run("car_b", b.dealer.id, "B car", 20000, "2026-01-02T00:00:00Z");
+    h.raw.prepare("INSERT INTO cars (id, dealer_id, title, make, model, year, price, mileage, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run("car_b", b.dealer.id, "B car", "Kia", "Sportage", 2020, 20000, 0, "draft", "2026-01-02T00:00:00Z", "2026-01-02T00:00:00Z");
     const res = await call(h.env, `/api/dealer/cars?dealer=${b.dealer.id}`, { cookie: a.cookie });
     const body = (await res.json()) as { cars: unknown[] };
     expect(body.cars).toEqual([]);
@@ -130,7 +130,7 @@ describe("tenant isolation", () => {
     const token = a.cookie.split("=")[1];
     const { createHash } = await import("node:crypto");
     const id = createHash("sha256").update(token).digest("hex");
-    h.raw.prepare("UPDATE sessions SET expires_at = ? WHERE id = ?").run("2020-01-01T00:00:00Z", id);
+    h.raw.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").run("2020-01-01T00:00:00Z", id);
     expect((await call(h.env, "/api/me", { cookie: a.cookie })).status).toBe(401);
   });
 

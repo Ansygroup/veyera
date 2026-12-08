@@ -8,9 +8,12 @@ export type DealerRow = {
   slug: string;
   password_hash: string;
   password_salt: string;
-  password_iterations: number;
+  password_iterations?: number;
   created_at: string;
 };
+
+/** Iterations used for new passwords; older rows carry their own count. */
+export const DEFAULT_ITERATIONS = 210_000;
 
 export type Dealer = Pick<DealerRow, "id" | "email" | "name" | "slug">;
 
@@ -89,15 +92,14 @@ export async function createDealer(
     slug: await uniqueSlug(db, input.name),
     password_hash: stored.hash,
     password_salt: stored.salt,
-    password_iterations: stored.iterations,
     created_at: new Date().toISOString(),
   };
 
   await db
     .prepare(
-      "INSERT INTO dealers (id, email, name, slug, password_hash, password_salt, password_iterations, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO dealers (id, email, name, slug, city, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(row.id, row.email, row.name, row.slug, row.password_hash, row.password_salt, row.password_iterations, row.created_at)
+    .bind(row.id, row.email, row.name, row.slug, "", row.password_hash, row.password_salt, row.created_at)
     .run();
 
   return publicDealer(row);
@@ -108,7 +110,7 @@ export async function findDealerByEmail(db: D1Database, email: string): Promise<
 }
 
 export function storedPassword(row: DealerRow): StoredPassword {
-  return { hash: row.password_hash, salt: row.password_salt, iterations: row.password_iterations };
+  return { hash: row.password_hash, salt: row.password_salt, iterations: row.password_iterations ?? DEFAULT_ITERATIONS };
 }
 
 export async function createSession(db: D1Database, dealerId: string): Promise<{ token: string; maxAge: number }> {
@@ -117,7 +119,7 @@ export async function createSession(db: D1Database, dealerId: string): Promise<{
   const now = new Date();
   const expires = new Date(now.getTime() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await db
-    .prepare("INSERT INTO sessions (id, dealer_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
+    .prepare("INSERT INTO sessions (token_hash, dealer_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
     .bind(id, dealerId, now.toISOString(), expires.toISOString())
     .run();
   return { token, maxAge: SESSION_DAYS * 24 * 60 * 60 };
@@ -128,7 +130,7 @@ export async function sessionDealer(db: D1Database, token: string): Promise<Deal
   const id = await sha256Hex(token);
   const row = await db
     .prepare(
-      "SELECT d.id, d.email, d.name, d.slug FROM sessions s JOIN dealers d ON d.id = s.dealer_id WHERE s.id = ? AND s.expires_at > ?",
+      "SELECT d.id, d.email, d.name, d.slug FROM sessions s JOIN dealers d ON d.id = s.dealer_id WHERE s.token_hash = ? AND s.expires_at > ?",
     )
     .bind(id, new Date().toISOString())
     .first<Dealer>();
@@ -137,8 +139,19 @@ export async function sessionDealer(db: D1Database, token: string): Promise<Deal
 
 export async function deleteSession(db: D1Database, token: string): Promise<void> {
   const id = await sha256Hex(token);
-  await db.prepare("DELETE FROM sessions WHERE id = ?").bind(id).run();
+  await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(id).run();
 }
+
+/**
+ * The live cars table requires price, year, make and model, so "unknown" is
+ * stored as 0 or ''. Reads turn those back into null so the API never shows a
+ * fake number.
+ */
+const shapeCar = (row: CarRow): CarRow => ({
+  ...row,
+  price: row.price === 0 ? null : row.price,
+  year: row.year === 0 ? null : row.year,
+});
 
 /** Cars belonging to one dealer. Every read is filtered by dealer_id. */
 export async function listCars(db: D1Database, dealerId: string): Promise<CarRow[]> {
@@ -146,17 +159,16 @@ export async function listCars(db: D1Database, dealerId: string): Promise<CarRow
     .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE dealer_id = ? ORDER BY created_at DESC`)
     .bind(dealerId)
     .all<CarRow>();
-  return results ?? [];
+  return (results ?? []).map(shapeCar);
 }
 
 /** One car, only when it belongs to this dealer. Another dealer's id returns null, not 403. */
 export async function getCar(db: D1Database, dealerId: string, carId: string): Promise<CarRow | null> {
-  return (
-    (await db
+  const row = await db
       .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE id = ? AND dealer_id = ?`)
       .bind(carId, dealerId)
-      .first<CarRow>()) ?? null
-  );
+    .first<CarRow>();
+  return row ? shapeCar(row) : null;
 }
 
 export async function createCar(db: D1Database, dealerId: string, input: CarInput): Promise<CarRow> {
@@ -165,6 +177,11 @@ export async function createCar(db: D1Database, dealerId: string, input: CarInpu
     id: newId("car"),
     dealer_id: dealerId,
     ...input,
+    price: input.price ?? 0,
+    year: input.year ?? 0,
+    make: input.make ?? "",
+    model: input.model ?? "",
+    mileage: input.mileage ?? 0,
     created_at: now,
     updated_at: now,
   };
@@ -187,7 +204,7 @@ export async function createCar(db: D1Database, dealerId: string, input: CarInpu
       row.updated_at,
     )
     .run();
-  return row;
+  return shapeCar(row);
 }
 
 /** Updates only the fields given, and only on a car this dealer owns. */
@@ -202,7 +219,8 @@ export async function updateCar(
   for (const key of ["title", "price", "year", "make", "model", "mileage", "notes", "status"] as const) {
     if (Object.prototype.hasOwnProperty.call(patch, key)) {
       sets.push(`${key} = ?`);
-      values.push(patch[key]);
+      const value = patch[key];
+      values.push(value === null && (key === "price" || key === "year") ? 0 : value === null && (key === "make" || key === "model") ? "" : value === null && key === "mileage" ? 0 : value);
     }
   }
   sets.push("updated_at = ?");
@@ -216,6 +234,8 @@ export async function updateCar(
 }
 
 export async function deleteCar(db: D1Database, dealerId: string, carId: string): Promise<boolean> {
+  // The live cars table has no foreign keys, so photos are cleared explicitly.
+  await db.prepare("DELETE FROM car_photos WHERE car_id = ? AND dealer_id = ?").bind(carId, dealerId).run();
   const res = await db.prepare("DELETE FROM cars WHERE id = ? AND dealer_id = ?").bind(carId, dealerId).run();
   return Boolean(res.meta && Number(res.meta.changes) > 0);
 }
@@ -299,7 +319,7 @@ export async function listPublishedCars(db: D1Database, dealerId: string): Promi
     .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE dealer_id = ? AND status = 'published' ORDER BY created_at DESC`)
     .bind(dealerId)
     .all<CarRow>();
-  return results ?? [];
+  return (results ?? []).map(shapeCar);
 }
 
 /** Photo ids per car, in display order, for one dealer. */
