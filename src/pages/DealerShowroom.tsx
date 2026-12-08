@@ -11,6 +11,7 @@ import {
 import { fuelName, gearboxName, useI18n } from "../lib/i18n";
 import { statusLabel } from "../lib/carStatus";
 import { carConditionLabel } from "../lib/carCondition";
+import { hasBothLanguages } from "../lib/dealerApi";
 import ShowroomChat from "../components/ShowroomChat";
 
 export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currency: string; slug: string }) {
@@ -142,14 +143,16 @@ export default function DealerShowroom() {
               </p>
             ) : null}
             <div className="showroom-actions">
-            <button
-              type="button"
-              className="btn btn-ghost small dealer-lang"
-              onClick={toggle}
-              aria-label={t("Switch to Arabic", "بدّل لإنجليزي")}
-            >
-              {lang === "ar" ? "EN" : "ع"}
-            </button>
+            {hasBothLanguages(dealer) ? (
+              <button
+                type="button"
+                className="btn btn-ghost small dealer-lang"
+                onClick={toggle}
+                aria-label={t("Switch language", "بدّل اللغة")}
+              >
+                {lang === "ar" ? "EN" : "ع"}
+              </button>
+            ) : null}
             {wa ? (
               <a className="btn btn-primary" href={wa} target="_blank" rel="noreferrer">
                 {t("WhatsApp", "واتساب")}

@@ -12,6 +12,7 @@ import {
 import { bodyName, fuelName, gearboxName, useI18n } from "../lib/i18n";
 import { statusLabel } from "../lib/carStatus";
 import { carConditionLabel } from "../lib/carCondition";
+import { hasBothLanguages } from "../lib/dealerApi";
 
 export default function DealerCarPage() {
   const { id, slug } = useParams();
@@ -117,14 +118,16 @@ export default function DealerCarPage() {
           </p>
         </div>
         <div className="detail-actions">
-          <button
-            type="button"
-            className="btn btn-ghost small dealer-lang"
-            onClick={toggle}
-            aria-label={t("Switch to Arabic", "بدّل لإنجليزي")}
-          >
-            {lang === "ar" ? "EN" : "ع"}
-          </button>
+          {hasBothLanguages(dealer) ? (
+            <button
+              type="button"
+              className="btn btn-ghost small dealer-lang"
+              onClick={toggle}
+              aria-label={t("Switch language", "بدّل اللغة")}
+            >
+              {lang === "ar" ? "EN" : "ع"}
+            </button>
+          ) : null}
           <button className="btn btn-primary" type="button" onClick={() => setLeadOpen(true)}>
             {t("I'm interested", "أنا مهتم")}
           </button>

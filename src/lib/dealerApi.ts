@@ -53,7 +53,19 @@ export interface Dealer {
   logo_url: string | null;
   /** The language the showroom opens in for a visitor who has not chosen one. */
   default_lang?: string;
+  /** The same fields again in the other language, once a dealer fills them in. */
+  name_en?: string | null;
+  about_en?: string | null;
+  address_en?: string | null;
+  hours_en?: string | null;
 }
+
+/** A language switch only earns its place when the showroom's own words exist in
+ *  both languages. A dealer fills one set of fields, so today it stays hidden:
+ *  flipping the page to English would leave their Arabic text sitting inside an
+ *  English page, which reads worse than no switch at all. */
+export const hasBothLanguages = (dealer: Dealer): boolean =>
+  Boolean(dealer.name_en || dealer.about_en || dealer.address_en || dealer.hours_en);
 
 export type BrandDraft = {
   default_lang: string;
