@@ -57,11 +57,6 @@ export default function DealerShowroom() {
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
 
   useEffect(() => {
-    if (!slug) return;
-    fetch(`/api/public/view/${encodeURIComponent(slug)}`, { method: "POST", keepalive: true }).catch(() => {});
-  }, [slug]);
-
-  useEffect(() => {
     let alive = true;
     dealerApi
       .publicDealer(slug)
@@ -72,6 +67,7 @@ export default function DealerShowroom() {
         applyDefault(d.default_lang === "ar" ? "ar" : "en");
         setState("ready");
         document.title = [d.name, d.city].filter(Boolean).join(" — ") + " | Veyera";
+        fetch(`/api/public/view/${encodeURIComponent(slug)}`, { method: "POST", keepalive: true }).catch(() => {});
       })
       .catch(() => alive && setState("missing"));
     return () => {

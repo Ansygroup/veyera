@@ -34,8 +34,8 @@ export default function Home() {
           </p>
           <p className="mkp-price-note">
             {t(
-              "The $5,000 is a complete site built for your showroom, not a template: your own branding and colours, your whole stock on every page, inventory that updates itself from your own list, a chat that answers buyers and takes their number, and every car on its own page that previews well on WhatsApp. The monthly $29 covers hosting, updates and support.",
-              "الـ٥٠٠٠ دولار دي موقع كامل لمعرضك مش قالب: علامتك وألوانك، كل مخزونك على كل الصفحات، مخزون بيحدّث نفسه من لستتك، شات بيرد على المشتري وبياخد رقمه، وكل عربية ليها صفحتها اللي تتبعت على واتساب. والـ٢٩ دولار شهريًا بتغطي الاستضافة والتحديث والدعم.",
+              "The $5,000 is a complete site built around your own stock and branding, not a stock theme: your own branding and colours, your whole stock on every page, inventory that updates itself from your own list, a chat that answers buyers and takes their number, and every car on its own page that previews well on WhatsApp. The monthly $29 covers hosting, updates and support.",
+              "الـ٥٠٠٠ دولار دي موقع كامل مبني على مخزونك وعلامتك، مش ثيم جاهز: علامتك وألوانك، كل مخزونك على كل الصفحات، مخزون بيحدّث نفسه من لستتك، شات بيرد على المشتري وبياخد رقمه، وكل عربية ليها صفحتها اللي تتبعت على واتساب. والـ٢٩ دولار شهريًا بتغطي الاستضافة والتحديث والدعم.",
             )}
           </p>
         </div>
