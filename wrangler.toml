@@ -1,0 +1,9 @@
+name = "veyera-api"
+main = "worker/src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Step 1 only needs D1. R2/KV bindings come with the photo step.
+[[d1_databases]]
+binding = "DB"
+database_name = "veyera-db"
+database_id = "REPLACE_WITH_D1_ID"
