@@ -6,4 +6,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "veyera-db"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "82873f28-095f-4af8-a5c0-8d4a5fce5d94"

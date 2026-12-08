@@ -59,6 +59,21 @@ async function myCars({ req, env }: Ctx): Promise<Response> {
   return json({ dealer: dealer.slug, cars: await listCars(env.DB, dealer.id) });
 }
 
+async function health({ env }: Ctx): Promise<Response> {
+  // Read-only probe: which of the tables this build needs already exist in D1.
+  let tables: string[] = [];
+  let dbOk = true;
+  try {
+    const res = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('dealers','sessions','cars') ORDER BY name",
+    ).all<{ name: string }>();
+    tables = (res.results ?? []).map((r) => r.name);
+  } catch {
+    dbOk = false;
+  }
+  return json({ ok: true, db: dbOk, tables });
+}
+
 async function currentDealer(req: Request, env: Env): Promise<Dealer | null> {
   const token = cookies(req)[SESSION_COOKIE];
   if (!token) return null;
@@ -66,7 +81,7 @@ async function currentDealer(req: Request, env: Env): Promise<Dealer | null> {
 }
 
 const routes: Array<[string, string, (ctx: Ctx) => Promise<Response>]> = [
-  ["GET", "/api/health", async () => json({ ok: true })],
+  ["GET", "/api/health", health],
   ["POST", "/api/auth/signup", signup],
   ["POST", "/api/auth/login", login],
   ["POST", "/api/auth/logout", logout],
