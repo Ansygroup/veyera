@@ -37,38 +37,9 @@ import { authPage, dashboardPage, errorPage, type UiCar } from "./ui";
 export interface Env {
   DB: D1Database;
   SECURE_COOKIES?: string;
-  /** One-off key for the temporary cleanup route; unset in normal deployments. */
-  CLEANUP_KEY?: string;
 }
 
 type Ctx = { req: Request; env: Env; url: URL; params: Record<string, string> };
-
-const TEST_DEALER_EMAILS = ["photo-check@veyera.test", "dash-check@veyera.test"];
-
-/** Deletes the two self-test dealers and everything that hangs off them. */
-async function cleanupTestDealers(db: D1Database): Promise<Response> {
-  const marks = TEST_DEALER_EMAILS.map(() => "?").join(",");
-  const found = await db
-    .prepare(`SELECT id FROM dealers WHERE email IN (${marks})`)
-    .bind(...TEST_DEALER_EMAILS)
-    .all<{ id: string }>();
-  const ids = found.results.map((r) => r.id);
-  const deleted = { photos: 0, cars: 0, sessions: 0, dealers: 0 };
-  if (ids.length) {
-    const inIds = ids.map(() => "?").join(",");
-    for (const [key, table] of [
-      ["photos", "car_photos"],
-      ["cars", "cars"],
-      ["sessions", "sessions"],
-    ] as const) {
-      const res = await db.prepare(`DELETE FROM ${table} WHERE dealer_id IN (${inIds})`).bind(...ids).run();
-      deleted[key] = res.meta.changes ?? 0;
-    }
-    const res = await db.prepare(`DELETE FROM dealers WHERE id IN (${inIds})`).bind(...ids).run();
-    deleted.dealers = res.meta.changes ?? 0;
-  }
-  return json({ deleted, ids });
-}
 
 async function signup({ req, env }: Ctx): Promise<Response> {
   const body = await readJson(req);
@@ -464,11 +435,6 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     try {
-      if (req.method === "POST" && path === "/__cleanup") {
-        const key = env.CLEANUP_KEY;
-        if (!key || req.headers.get("x-cleanup-key") !== key) return json({ error: "not found" }, 404);
-        return await cleanupTestDealers(env.DB);
-      }
       for (const [method, route, handler] of routes) {
         if (method !== req.method) continue;
         const params = matchRoute(route, path);
