@@ -5,15 +5,36 @@
 
 import { clearCookie, cookies, HttpError, json, readJson, setCookie, unauthorized } from "./http";
 import { SESSION_COOKIE, verifyPassword } from "./auth";
-import { Conflict, createDealer, createSession, deleteSession, findDealerByEmail, listCars, sessionDealer, storedPassword, type Dealer } from "./db";
-import { dealerName, email as readEmail, password as readPassword } from "./validate";
+import {
+  Conflict,
+  MAX_PHOTOS_PER_CAR,
+  MAX_PHOTO_BYTES,
+  addPhoto,
+  countPhotos,
+  createCar,
+  createDealer,
+  createSession,
+  deleteCar,
+  deletePhoto,
+  deleteSession,
+  findDealerByEmail,
+  getCar,
+  getPhoto,
+  listCars,
+  listPhotos,
+  sessionDealer,
+  storedPassword,
+  updateCar,
+  type Dealer,
+} from "./db";
+import { carFields, dealerName, email as readEmail, password as readPassword, photoContentType } from "./validate";
 
 export interface Env {
   DB: D1Database;
   SECURE_COOKIES?: string;
 }
 
-type Ctx = { req: Request; env: Env; url: URL };
+type Ctx = { req: Request; env: Env; url: URL; params: Record<string, string> };
 
 async function signup({ req, env }: Ctx): Promise<Response> {
   const body = await readJson(req);
@@ -59,6 +80,80 @@ async function myCars({ req, env }: Ctx): Promise<Response> {
   return json({ dealer: dealer.slug, cars: await listCars(env.DB, dealer.id) });
 }
 
+async function createCarRoute({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const body = await readJson(req);
+  const car = await createCar(env.DB, dealer.id, carFields(body, "create") as never);
+  return json({ car }, 201);
+}
+
+async function getCarRoute({ req, env, params }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const car = await getCar(env.DB, dealer.id, params.id);
+  if (!car) return json({ error: "car not found" }, 404);
+  return json({ car, photos: await listPhotos(env.DB, dealer.id, car.id) });
+}
+
+async function updateCarRoute({ req, env, params }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const body = await readJson(req);
+  const patch = carFields(body, "patch");
+  if (!Object.keys(patch).length) throw new HttpError(400, "nothing to update");
+  const car = await updateCar(env.DB, dealer.id, params.id, patch);
+  if (!car) return json({ error: "car not found" }, 404);
+  return json({ car });
+}
+
+async function deleteCarRoute({ req, env, params }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const ok = await deleteCar(env.DB, dealer.id, params.id);
+  if (!ok) return json({ error: "car not found" }, 404);
+  return json({ ok: true });
+}
+
+async function uploadPhoto({ req, env, params }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const car = await getCar(env.DB, dealer.id, params.id);
+  if (!car) return json({ error: "car not found" }, 404);
+  const contentType = photoContentType(req.headers.get("content-type"));
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > MAX_PHOTO_BYTES) throw new HttpError(413, "photo is too large");
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.byteLength === 0) throw new HttpError(400, "photo is empty");
+  if (bytes.byteLength > MAX_PHOTO_BYTES) throw new HttpError(413, "photo is too large");
+  if ((await countPhotos(env.DB, car.id)) >= MAX_PHOTOS_PER_CAR) {
+    throw new HttpError(409, `a car can have at most ${MAX_PHOTOS_PER_CAR} photos`);
+  }
+  const photo = await addPhoto(env.DB, dealer.id, car.id, contentType, bytes);
+  return json({ photo, url: `/media/${photo.id}` }, 201);
+}
+
+async function deletePhotoRoute({ req, env, params }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const ok = await deletePhoto(env.DB, dealer.id, params.id, params.photoId);
+  if (!ok) return json({ error: "photo not found" }, 404);
+  return json({ ok: true });
+}
+
+/** Public bytes for one photo. Ids are random, so they cannot be walked. */
+async function servePhoto({ env, params }: Ctx): Promise<Response> {
+  const photo = await getPhoto(env.DB, params.photoId);
+  if (!photo) return json({ error: "not found" }, 404);
+  return new Response(photo.bytes, {
+    status: 200,
+    headers: {
+      "content-type": photo.content_type,
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+  });
+}
+
 async function health({ env }: Ctx): Promise<Response> {
   // Read-only probe: which of the tables this build needs already exist in D1.
   let tables: string[] = [];
@@ -87,7 +182,31 @@ const routes: Array<[string, string, (ctx: Ctx) => Promise<Response>]> = [
   ["POST", "/api/auth/logout", logout],
   ["GET", "/api/me", me],
   ["GET", "/api/dealer/cars", myCars],
+  ["POST", "/api/dealer/cars", createCarRoute],
+  ["GET", "/api/dealer/cars/:id", getCarRoute],
+  ["PATCH", "/api/dealer/cars/:id", updateCarRoute],
+  ["DELETE", "/api/dealer/cars/:id", deleteCarRoute],
+  ["POST", "/api/dealer/cars/:id/photos", uploadPhoto],
+  ["DELETE", "/api/dealer/cars/:id/photos/:photoId", deletePhotoRoute],
+  ["GET", "/media/:photoId", servePhoto],
 ];
+
+/** Matches one route pattern against the request path, returning its params. */
+function matchRoute(pattern: string, path: string): Record<string, string> | null {
+  const want = pattern.split("/");
+  const got = path.split("/");
+  if (want.length !== got.length) return null;
+  const params: Record<string, string> = {};
+  for (let i = 0; i < want.length; i++) {
+    if (want[i].startsWith(":")) {
+      if (!got[i]) return null;
+      params[want[i].slice(1)] = decodeURIComponent(got[i]);
+    } else if (want[i] !== got[i]) {
+      return null;
+    }
+  }
+  return params;
+}
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -95,7 +214,9 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     try {
       for (const [method, route, handler] of routes) {
-        if (route === path && method === req.method) return await handler({ req, env, url });
+        if (method !== req.method) continue;
+        const params = matchRoute(route, path);
+        if (params) return await handler({ req, env, url, params });
       }
       return json({ error: "not found" }, 404);
     } catch (err) {

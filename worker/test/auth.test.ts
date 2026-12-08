@@ -1,10 +1,9 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index";
 import { makeD1 } from "./d1-sqlite";
+import { schemaSql } from "./harness";
 
-const schema = readFileSync(fileURLToPath(new URL("../schema.sql", import.meta.url)), "utf8");
+const schema = schemaSql();
 
 type Harness = { env: { DB: D1Database; SECURE_COOKIES: string }; raw: ReturnType<typeof makeD1>["raw"] };
 

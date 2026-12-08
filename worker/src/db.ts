@@ -19,8 +19,41 @@ export type CarRow = {
   dealer_id: string;
   title: string;
   price: number | null;
+  year: number | null;
+  make: string;
+  model: string;
+  mileage: number | null;
+  notes: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CarInput = {
+  title: string;
+  price: number | null;
+  year: number | null;
+  make: string;
+  model: string;
+  mileage: number | null;
+  notes: string;
+  status: string;
+};
+
+export type PhotoRow = {
+  id: string;
+  dealer_id: string;
+  car_id: string;
+  position: number;
+  content_type: string;
+  byte_size: number;
   created_at: string;
 };
+
+export const MAX_PHOTOS_PER_CAR = 6;
+export const MAX_PHOTO_BYTES = 900_000;
+export const CAR_COLUMNS =
+  "id, dealer_id, title, price, year, make, model, mileage, notes, status, created_at, updated_at";
 
 export class Conflict extends Error {}
 
@@ -110,8 +143,146 @@ export async function deleteSession(db: D1Database, token: string): Promise<void
 /** Cars belonging to one dealer. Every read is filtered by dealer_id. */
 export async function listCars(db: D1Database, dealerId: string): Promise<CarRow[]> {
   const { results } = await db
-    .prepare("SELECT id, dealer_id, title, price, created_at FROM cars WHERE dealer_id = ? ORDER BY created_at DESC")
+    .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE dealer_id = ? ORDER BY created_at DESC`)
     .bind(dealerId)
     .all<CarRow>();
   return results ?? [];
+}
+
+/** One car, only when it belongs to this dealer. Another dealer's id returns null, not 403. */
+export async function getCar(db: D1Database, dealerId: string, carId: string): Promise<CarRow | null> {
+  return (
+    (await db
+      .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE id = ? AND dealer_id = ?`)
+      .bind(carId, dealerId)
+      .first<CarRow>()) ?? null
+  );
+}
+
+export async function createCar(db: D1Database, dealerId: string, input: CarInput): Promise<CarRow> {
+  const now = new Date().toISOString();
+  const row: CarRow = {
+    id: newId("car"),
+    dealer_id: dealerId,
+    ...input,
+    created_at: now,
+    updated_at: now,
+  };
+  await db
+    .prepare(
+      "INSERT INTO cars (id, dealer_id, title, price, year, make, model, mileage, notes, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(
+      row.id,
+      row.dealer_id,
+      row.title,
+      row.price,
+      row.year,
+      row.make,
+      row.model,
+      row.mileage,
+      row.notes,
+      row.status,
+      row.created_at,
+      row.updated_at,
+    )
+    .run();
+  return row;
+}
+
+/** Updates only the fields given, and only on a car this dealer owns. */
+export async function updateCar(
+  db: D1Database,
+  dealerId: string,
+  carId: string,
+  patch: Partial<CarInput>,
+): Promise<CarRow | null> {
+  const sets: string[] = [];
+  const values: unknown[] = [];
+  for (const key of ["title", "price", "year", "make", "model", "mileage", "notes", "status"] as const) {
+    if (Object.prototype.hasOwnProperty.call(patch, key)) {
+      sets.push(`${key} = ?`);
+      values.push(patch[key]);
+    }
+  }
+  sets.push("updated_at = ?");
+  values.push(new Date().toISOString());
+  const res = await db
+    .prepare(`UPDATE cars SET ${sets.join(", ")} WHERE id = ? AND dealer_id = ?`)
+    .bind(...values, carId, dealerId)
+    .run();
+  if (!res.meta || Number(res.meta.changes) === 0) return null;
+  return getCar(db, dealerId, carId);
+}
+
+export async function deleteCar(db: D1Database, dealerId: string, carId: string): Promise<boolean> {
+  const res = await db.prepare("DELETE FROM cars WHERE id = ? AND dealer_id = ?").bind(carId, dealerId).run();
+  return Boolean(res.meta && Number(res.meta.changes) > 0);
+}
+
+export async function countPhotos(db: D1Database, carId: string): Promise<number> {
+  const row = await db.prepare("SELECT count(*) AS n FROM car_photos WHERE car_id = ?").bind(carId).first<{ n: number }>();
+  return row ? Number(row.n) : 0;
+}
+
+export async function listPhotos(db: D1Database, dealerId: string, carId: string): Promise<PhotoRow[]> {
+  const { results } = await db
+    .prepare(
+      "SELECT id, dealer_id, car_id, position, content_type, byte_size, created_at FROM car_photos WHERE car_id = ? AND dealer_id = ? ORDER BY position ASC",
+    )
+    .bind(carId, dealerId)
+    .all<PhotoRow>();
+  return results ?? [];
+}
+
+/** Stores one photo for a car the dealer owns. Ownership is checked by the caller. */
+export async function addPhoto(
+  db: D1Database,
+  dealerId: string,
+  carId: string,
+  contentType: string,
+  bytes: Uint8Array,
+): Promise<PhotoRow> {
+  const position = await countPhotos(db, carId);
+  const row: PhotoRow = {
+    id: newId("ph"),
+    dealer_id: dealerId,
+    car_id: carId,
+    position,
+    content_type: contentType,
+    byte_size: bytes.byteLength,
+    created_at: new Date().toISOString(),
+  };
+  await db
+    .prepare(
+      "INSERT INTO car_photos (id, dealer_id, car_id, position, content_type, byte_size, bytes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(row.id, row.dealer_id, row.car_id, row.position, row.content_type, row.byte_size, bytes, row.created_at)
+    .run();
+  return row;
+}
+
+export async function deletePhoto(
+  db: D1Database,
+  dealerId: string,
+  carId: string,
+  photoId: string,
+): Promise<boolean> {
+  const res = await db
+    .prepare("DELETE FROM car_photos WHERE id = ? AND car_id = ? AND dealer_id = ?")
+    .bind(photoId, carId, dealerId)
+    .run();
+  return Boolean(res.meta && Number(res.meta.changes) > 0);
+}
+
+/** Public photo bytes by id. The id is unguessable, which is what makes it safe to serve. */
+export async function getPhoto(
+  db: D1Database,
+  photoId: string,
+): Promise<{ bytes: Uint8Array; content_type: string } | null> {
+  const row = await db
+    .prepare("SELECT bytes, content_type FROM car_photos WHERE id = ?")
+    .bind(photoId)
+    .first<{ bytes: Uint8Array; content_type: string }>();
+  return row ?? null;
 }
