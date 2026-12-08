@@ -10,6 +10,7 @@ import {
 } from "../lib/dealerApi";
 import { useI18n } from "../lib/i18n";
 import { statusLabel } from "../lib/carStatus";
+import ShowroomChat from "../components/ShowroomChat";
 
 export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currency: string; slug: string }) {
   const { t, lang } = useI18n();
@@ -186,6 +187,13 @@ export default function DealerShowroom() {
         ) : null}
         <p className="showroom-foot-year">{new Date().getFullYear()}</p>
       </footer>
+
+      <ShowroomChat
+        slug={dealer.slug}
+        dealerName={dealer.name}
+        whatsapp={dealer.whatsapp || dealer.phone || ""}
+        currency={dealer.currency}
+      />
     </div>
   );
 }

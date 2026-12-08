@@ -15,6 +15,7 @@ import {
   MAX_PHOTOS_PER_CAR,
   MAX_PHOTO_BYTES,
   addLead,
+  carTitle,
   addPhoto,
   clearLogo,
   countPhotos,
@@ -49,6 +50,7 @@ import {
   type DealerProfile,
 } from "./db";
 import { carFields, dealerName, email as readEmail, optionalString, password as readPassword, photoContentType } from "./validate";
+import { CHAT_MODEL, MAX_TURNS, filterAnswer, guardClaims, pickCarId, readTurns, stripMarker, systemPrompt, takeModelCall, type ChatCar } from "./chat";
 
 export interface Env {
   DB: D1Database;
@@ -57,6 +59,8 @@ export interface Env {
   SECURE_COOKIES?: string;
   /** Shared invite code a dealer needs to open an account. Unset means signup is closed. */
   SIGNUP_CODE?: string;
+  /** Workers AI: the showroom assistant. Absent in tests, which fall back to the filter. */
+  AI?: { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
   /** Swap-in for the geocoder so tests never touch the network. */
   GEOCODE_FETCH?: typeof fetch;
 }
@@ -448,10 +452,75 @@ async function publicLead({ req, env }: Ctx): Promise<Response> {
     name: name || phone,
     phone,
     carId: found.car.id,
-    carTitle: found.car.title,
+    carTitle: carTitle(found.car),
     message: message || null,
   });
   return json({ ok: true, lead_id: lead.id, dealer: { name: found.dealer.name, slug: found.dealer.slug } }, 201);
+}
+
+/** The showroom assistant: a conversation over that showroom's stock only. */
+async function publicChat({ req, env }: Ctx): Promise<Response> {
+  const body = await readJson(req);
+  const slug = optionalString(body, "slug", 80) ?? "";
+  const profile = await profileBySlug(env.DB, slug);
+  if (!profile) return json({ error: "not_found", message: "مفيش معرض بالاسم ده" }, 404);
+
+  const rows = await listPublishedCars(env.DB, profile.id);
+  const cars: ChatCar[] = rows.slice(0, 60).map((c) => ({
+    id: c.id,
+    title: c.title,
+    price: Number(c.price),
+    mileage: Number(c.mileage ?? 0),
+    year: c.year ?? null,
+    fuel: c.fuel ?? "",
+    gearbox: c.gearbox ?? "",
+    body: c.body ?? "",
+    color: c.color ?? "",
+    description: (c.description ?? "").slice(0, 240),
+  }));
+
+  const turns = readTurns(body.messages);
+  const lastUser = [...turns].reverse().find((t) => t.role === "user");
+  if (!lastUser) return json({ error: "bad_request", message: "مفيش رسالة" }, 400);
+
+  let reply = "";
+  let carId: string | null = null;
+  let engine: "model" | "filter" = "filter";
+
+  if (env.AI && turns.length <= MAX_TURNS && (await takeModelCall(env.DB, profile.id))) {
+    try {
+      const result = (await env.AI.run(CHAT_MODEL, {
+        messages: [{ role: "system", content: systemPrompt(profile.name, cars) }, ...turns],
+        max_tokens: 320,
+        temperature: 0.4,
+      })) as { response?: string };
+      const raw = (result?.response ?? "").trim();
+      if (raw) {
+        carId = pickCarId(raw, cars);
+        reply = stripMarker(raw);
+        engine = "model";
+      }
+    } catch (err) {
+      console.error("chat model failed", err);
+    }
+  }
+
+  if (!reply) {
+    const fallback = filterAnswer(cars, turns, profile.currency || "EGP");
+    reply = fallback.reply;
+    carId = carId ?? fallback.carId;
+  }
+
+  const car = carId ? cars.find((c) => c.id === carId) ?? null : null;
+  if (engine === "model") reply = guardClaims(reply, car);
+  return json({
+    reply,
+    engine,
+    car: car
+      ? { id: car.id, title: car.title, price: car.price, mileage: car.mileage, fuel: car.fuel, gearbox: car.gearbox }
+      : null,
+    can_model: turns.length < MAX_TURNS,
+  });
 }
 
 /** Public photo bytes. Ids are random, so they cannot be walked. */
@@ -490,6 +559,7 @@ const ROUTES: [string, string, (ctx: Ctx) => Promise<Response>][] = [
   ["GET", "/api/public/dealer/:slug/logo", publicLogo],
   ["GET", "/api/public/cars/:id", publicCar],
   ["POST", "/api/public/leads", publicLead],
+  ["POST", "/api/public/chat", publicChat],
   ["GET", "/media/:photoId", servePhoto],
   ["DELETE", "/api/dealer/account", deleteAccount],
   ["GET", "/api/health", health],

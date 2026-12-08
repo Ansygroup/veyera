@@ -144,6 +144,11 @@ export const dealerApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  chat: (slug: string, messages: { role: "user" | "assistant"; content: string }[]) =>
+    request<{ reply: string; engine: string; car: { id: string; title: string; price: number; mileage: number; fuel: string; gearbox: string } | null }>(
+      "/public/chat",
+      { method: "POST", body: JSON.stringify({ slug, messages }) },
+    ),
   publicCar: (id: string) =>
     request<{ car: DealerCar; dealer: Dealer }>(`/public/cars/${encodeURIComponent(id)}`),
 };
@@ -153,8 +158,12 @@ export const fmtPrice = (value: number, currency = "EGP") =>
 
 export const fmtKm = (value: number) => `${Number(value || 0).toLocaleString("en-US")} km`;
 
-export function waLink(phone: string, text: string) {
-  const digits = (phone || "").replace(/[^\d]/g, "");
+export function waLink(phone: string, text: string, countryCode = "20") {
+  let digits = (phone || "").replace(/[^\d]/g, "");
   if (!digits) return "";
+  // A dealer types their number the local way (01001234567); wa.me needs the
+  // international one, so a leading zero becomes the country code.
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = countryCode + digits.replace(/^0+/, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
