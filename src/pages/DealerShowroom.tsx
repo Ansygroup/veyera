@@ -29,7 +29,9 @@ export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currenc
       <div className="dcard-body">
         <h3>
           <Link to={`/d/${slug}/car/${car.id}`}>
-            {car.year} {car.make} {car.model}
+            <bdi dir="ltr">
+              {car.year} {car.make} {car.model}
+            </bdi>
           </Link>
         </h3>
         <p className="dcard-price">
@@ -48,7 +50,7 @@ export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currenc
 
 export default function DealerShowroom() {
   const { slug = "" } = useParams();
-  const { t, lang } = useI18n();
+  const { t, lang, toggle, applyDefault } = useI18n();
   const [dealer, setDealer] = useState<Dealer | null>(null);
   const [cars, setCars] = useState<DealerCar[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -61,6 +63,7 @@ export default function DealerShowroom() {
         if (!alive) return;
         setDealer(d);
         setCars(list);
+        applyDefault(d.default_lang === "ar" ? "ar" : "en");
         setState("ready");
         document.title = [d.name, d.city].filter(Boolean).join(" — ") + " | Veyera";
       })
@@ -139,6 +142,14 @@ export default function DealerShowroom() {
               </p>
             ) : null}
             <div className="showroom-actions">
+            <button
+              type="button"
+              className="btn btn-ghost small dealer-lang"
+              onClick={toggle}
+              aria-label={t("Switch to Arabic", "بدّل لإنجليزي")}
+            >
+              {lang === "ar" ? "EN" : "ع"}
+            </button>
             {wa ? (
               <a className="btn btn-primary" href={wa} target="_blank" rel="noreferrer">
                 {t("WhatsApp", "واتساب")}

@@ -51,9 +51,12 @@ export interface Dealer {
   lat: number | null;
   lon: number | null;
   logo_url: string | null;
+  /** The language the showroom opens in for a visitor who has not chosen one. */
+  default_lang?: string;
 }
 
 export type BrandDraft = {
+  default_lang: string;
   name: string;
   city: string;
   slug: string;

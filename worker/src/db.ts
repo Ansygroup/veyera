@@ -35,10 +35,11 @@ export type DealerProfile = Dealer & {
   geo_lat: number | null;
   geo_lon: number | null;
   geo_query: string | null;
+  default_lang: string | null;
 };
 
 const PROFILE_COLUMNS =
-  "id, email, name, slug, city, phone, currency, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on, geo_lat, geo_lon, geo_query";
+  "id, email, name, slug, city, phone, currency, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on, geo_lat, geo_lon, geo_query, default_lang";
 
 export async function profileById(db: D1Database, id: string): Promise<DealerProfile | null> {
   return (await db.prepare(`SELECT ${PROFILE_COLUMNS} FROM dealers WHERE id = ?`).bind(id).first<DealerProfile>()) ?? null;
@@ -58,14 +59,15 @@ export type BrandInput = {
   whatsapp: string | null;
   hours: string | null;
   about: string | null;
+  default_lang: string | null;
 };
 
 export async function updateBrand(db: D1Database, dealerId: string, brand: BrandInput): Promise<void> {
   await db
     .prepare(
-      "UPDATE dealers SET name = ?, city = ?, brand_color = ?, address = ?, map_url = ?, whatsapp = ?, hours = ?, about = ? WHERE id = ?",
+      "UPDATE dealers SET name = ?, city = ?, brand_color = ?, address = ?, map_url = ?, whatsapp = ?, hours = ?, about = ?, default_lang = ? WHERE id = ?",
     )
-    .bind(brand.name, brand.city, brand.brand_color, brand.address, brand.map_url, brand.whatsapp, brand.hours, brand.about, dealerId)
+    .bind(brand.name, brand.city, brand.brand_color, brand.address, brand.map_url, brand.whatsapp, brand.hours, brand.about, brand.default_lang, dealerId)
     .run();
 }
 
@@ -229,6 +231,20 @@ export async function ensureConditionColumn(db: D1Database): Promise<void> {
   conditionColumnReady.add(db);
 }
 
+/** The live dealers table predates the default-language column, so it is added
+ *  on first use instead of in a migration nobody runs. */
+const langColumnReady = new WeakSet<D1Database>();
+
+export async function ensureDefaultLangColumn(db: D1Database): Promise<void> {
+  if (langColumnReady.has(db)) return;
+  try {
+    await db.prepare("ALTER TABLE dealers ADD COLUMN default_lang TEXT").run();
+  } catch {
+    // already there
+  }
+  langColumnReady.add(db);
+}
+
 export class Conflict extends Error {}
 
 const publicDealer = (row: DealerRow): Dealer => ({
@@ -250,7 +266,15 @@ async function uniqueSlug(db: D1Database, name: string): Promise<string> {
 
 export async function createDealer(
   db: D1Database,
-  input: { email: string; name: string; password: string; city?: string; phone?: string; whatsapp?: string },
+  input: {
+    email: string;
+    name: string;
+    password: string;
+    city?: string;
+    phone?: string;
+    whatsapp?: string;
+    default_lang?: string;
+  },
 ): Promise<Dealer> {
   const existing = await db.prepare("SELECT id FROM dealers WHERE email = ?").bind(input.email).first();
   if (existing) throw new Conflict("email already registered");
@@ -268,7 +292,7 @@ export async function createDealer(
 
   await db
     .prepare(
-      "INSERT INTO dealers (id, email, name, slug, city, phone, whatsapp, currency, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO dealers (id, email, name, slug, city, phone, whatsapp, currency, password_hash, password_salt, created_at, default_lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       row.id,
@@ -282,6 +306,7 @@ export async function createDealer(
       row.password_hash,
       row.password_salt,
       row.created_at,
+      input.default_lang ?? "",
     )
     .run();
 

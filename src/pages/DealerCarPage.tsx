@@ -9,14 +9,14 @@ import {
   type Dealer,
   type DealerCar,
 } from "../lib/dealerApi";
-import { fuelName, gearboxName, useI18n } from "../lib/i18n";
+import { bodyName, fuelName, gearboxName, useI18n } from "../lib/i18n";
 import { statusLabel } from "../lib/carStatus";
 import { carConditionLabel } from "../lib/carCondition";
 
 export default function DealerCarPage() {
   const { id, slug } = useParams();
   const carId = id || slug || "";
-  const { t, lang } = useI18n();
+  const { t, lang, toggle, applyDefault } = useI18n();
   const [car, setCar] = useState<DealerCar | null>(null);
   const [dealer, setDealer] = useState<Dealer | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -37,6 +37,7 @@ export default function DealerCarPage() {
         if (!alive) return;
         setCar(c);
         setDealer(d);
+        applyDefault(d.default_lang === "ar" ? "ar" : "en");
         setState("ready");
         document.title = `${c.year} ${c.make} ${c.model} — ${d.name}`;
       })
@@ -104,7 +105,9 @@ export default function DealerCarPage() {
 
       <header className="detail-head">
         <div>
-          <h1 className="display-sm">{title}</h1>
+          <h1 className="display-sm">
+            <bdi dir="ltr">{title}</bdi>
+          </h1>
           <p className="detail-meta">
             <bdi>{fmtPrice(car.price, dealer.currency)}</bdi> · <bdi>{fmtKm(car.mileage)}</bdi>
             {car.fuel ? ` · ${fuelName(car.fuel, lang)}` : ""}
@@ -114,6 +117,14 @@ export default function DealerCarPage() {
           </p>
         </div>
         <div className="detail-actions">
+          <button
+            type="button"
+            className="btn btn-ghost small dealer-lang"
+            onClick={toggle}
+            aria-label={t("Switch to Arabic", "بدّل لإنجليزي")}
+          >
+            {lang === "ar" ? "EN" : "ع"}
+          </button>
           <button className="btn btn-primary" type="button" onClick={() => setLeadOpen(true)}>
             {t("I'm interested", "أنا مهتم")}
           </button>
@@ -238,7 +249,7 @@ export default function DealerCarPage() {
                 [t("Mileage", "المسافة"), car.mileage ? fmtKm(car.mileage) : ""],
                 [t("Fuel", "الوقود"), car.fuel ? fuelName(car.fuel, lang) : ""],
                 [t("Gearbox", "الفتيس"), car.gearbox ? gearboxName(car.gearbox, lang) : ""],
-                [t("Body", "الشكل"), car.body],
+                [t("Body", "الشكل"), car.body ? bodyName(car.body, lang) : ""],
                 [t("Colour", "اللون"), car.color],
                 [t("Condition", "الحالة"), carConditionLabel(car.car_condition || "", lang)],
                 [t("Price", "السعر"), car.price ? fmtPrice(car.price, dealer.currency) : ""],

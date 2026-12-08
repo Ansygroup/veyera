@@ -91,6 +91,7 @@ export default function DealerDashboard() {
   const [importProblems, setImportProblems] = useState<{ line: number; reason: string }[]>([]);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [brand, setBrand] = useState<BrandDraft>({
+    default_lang: "",
     name: "",
     city: "",
     slug: "",
@@ -105,6 +106,7 @@ export default function DealerDashboard() {
   const [brandBusy, setBrandBusy] = useState(false);
 
   const brandFrom = (d: Dealer): BrandDraft => ({
+    default_lang: d.default_lang ?? "en",
     name: d.name,
     city: d.city ?? "",
     slug: d.slug ?? "",
@@ -510,6 +512,16 @@ export default function DealerDashboard() {
                 placeholder="+201000000000"
                 onChange={(e) => setBrand({ ...brand, whatsapp: e.target.value })}
               />
+            </label>
+            <label className="field">
+              <span>{t("Showroom language", "لغة المعرض الافتراضية")}</span>
+              <select
+                value={brand.default_lang || "en"}
+                onChange={(e) => setBrand({ ...brand, default_lang: e.target.value })}
+              >
+                <option value="ar">{t("Arabic", "عربي")}</option>
+                <option value="en">{t("English", "إنجليزي")}</option>
+              </select>
             </label>
             <label className="field">
               <span>{t("Map link (optional)", "لينك خريطة (اختياري)")}</span>

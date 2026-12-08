@@ -21,6 +21,7 @@ import {
   countPhotos,
   createCar,
   ensureConditionColumn,
+  ensureDefaultLangColumn,
   createDealer,
   createSession,
   deleteCar,
@@ -102,6 +103,7 @@ function dealerJson(profile: DealerProfile) {
     map_url: profile.map_url,
     lat: profile.geo_lat,
     lon: profile.geo_lon,
+    default_lang: profile.default_lang === "ar" ? "ar" : "en",
     logo_url: profile.logo_type ? `/api/public/dealer/${profile.slug}/logo` : null,
   };
 }
@@ -169,6 +171,16 @@ function signupCodeOk(env: Env, given: unknown): boolean {
   return !!code && typeof given === "string" && given.trim() === code;
 }
 
+/** A dealer's showroom opens in the language of the country they signed up in.
+ *  Egypt is the only market the invite flow has opened so far, so an Egyptian
+ *  number opens Arabic and every other number opens English. */
+function langForPhone(phone: string): "ar" | "en" {
+  const digits = (phone || "").replace(/\D/g, "");
+  if (!digits) return "en";
+  const international = digits.startsWith("00") ? digits.slice(2) : digits.startsWith("0") ? `20${digits.replace(/^0+/, "")}` : digits;
+  return international.startsWith("20") ? "ar" : "en";
+}
+
 async function register({ req, env }: Ctx): Promise<Response> {
   const body = await readJson(req);
   if (!signupCodeOk(env, body.code)) {
@@ -181,7 +193,15 @@ async function register({ req, env }: Ctx): Promise<Response> {
   const phone = optionalString(body, "phone", 30) ?? "";
   const whatsapp = optionalString(body, "whatsapp", 30) ?? "";
   try {
-    const dealer = await createDealer(env.DB, { email, name, password: pass, city, phone, whatsapp });
+    const dealer = await createDealer(env.DB, {
+      email,
+      name,
+      password: pass,
+      city,
+      phone,
+      whatsapp,
+      default_lang: langForPhone(phone || whatsapp),
+    });
     const session = await createSession(env.DB, dealer.id);
     const profile = await profileById(env.DB, dealer.id);
     return json({ dealer: profile ? dealerJson(profile) : dealer }, 201, {
@@ -339,6 +359,10 @@ async function saveBrand({ req, env }: Ctx): Promise<Response> {
   const whatsapp = (optionalString(body, "whatsapp", 30) ?? "").trim();
   if (whatsapp && !/^[+\d][\d\s-]{5,19}$/.test(whatsapp)) throw new HttpError(400, "whatsapp is not a phone number");
   const address = optionalString(body, "address", 200) ?? "";
+  const wantedLang = (optionalString(body, "default_lang", 2) ?? "").trim();
+  if (wantedLang && wantedLang !== "ar" && wantedLang !== "en") {
+    throw new HttpError(400, "default_lang must be ar or en");
+  }
 
   const before = await profileById(env.DB, dealer.id);
   const name = (optionalString(body, "name", 80) ?? "").trim();
@@ -362,6 +386,7 @@ async function saveBrand({ req, env }: Ctx): Promise<Response> {
     whatsapp: whatsapp || null,
     hours: optionalString(body, "hours", 200) || null,
     about: optionalString(body, "about", 600) || null,
+    default_lang: wantedLang || before?.default_lang || null,
   });
   if (address && (!before?.geo_lat || before.geo_query !== address)) {
     const point = await geocode(env, address);
@@ -593,6 +618,7 @@ export default {
     try {
       if (path.startsWith("/api/")) {
         await ensureConditionColumn(env.DB);
+        await ensureDefaultLangColumn(env.DB);
       }
       for (const [method, pattern, handler] of ROUTES) {
         const params = matchRoute(pattern, path);

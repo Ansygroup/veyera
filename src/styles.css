@@ -822,7 +822,7 @@ button { cursor: pointer; }
   gap: 22px; flex-wrap: wrap; margin-bottom: 22px;
 }
 .detail-meta { margin-top: 7px; color: var(--muted); font-size: 12.5px; }
-.detail-actions { display: flex; gap: 7px; }
+.detail-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
 .detail-layout {
   display: grid;
@@ -1915,7 +1915,8 @@ button { cursor: pointer; }
 @media (max-width: 860px) {
   .showroom .showroom-head { grid-template-columns: 1fr; gap: 16px; }
 }
-.showroom-info .showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
+.showroom-info .showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.dealer-lang { padding: 6px 11px; font-size: 12.5px; }
 .showroom .dgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 980px) { .showroom .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .showroom .dgrid { grid-template-columns: 1fr; } }
