@@ -37,12 +37,23 @@ import { authPage, dashboardPage, errorPage, type UiCar } from "./ui";
 export interface Env {
   DB: D1Database;
   SECURE_COOKIES?: string;
+  /** Shared invite code a dealer needs to open an account. Unset means signup is closed. */
+  SIGNUP_CODE?: string;
 }
 
 type Ctx = { req: Request; env: Env; url: URL; params: Record<string, string> };
 
+/** Signup is closed unless the deployment sets a code and the request sends it. */
+function signupCodeOk(env: Env, given: unknown): boolean {
+  const code = env.SIGNUP_CODE;
+  return !!code && typeof given === "string" && given.trim() === code;
+}
+
 async function signup({ req, env }: Ctx): Promise<Response> {
   const body = await readJson(req);
+  if (!signupCodeOk(env, (body as { code?: unknown }).code)) {
+    throw new HttpError(403, "invite code is wrong");
+  }
   const dealer = await createDealer(env.DB, {
     email: readEmail(body),
     name: dealerName(body),
@@ -266,6 +277,9 @@ async function loginSubmit({ req, env }: Ctx): Promise<Response> {
 
 async function signupSubmit({ req, env }: Ctx): Promise<Response> {
   const form = await formBody(req);
+  if (!signupCodeOk(env, form.code)) {
+    return page(authPage("signup", "كود الدعوة غلط أو ناقص"), 403);
+  }
   try {
     const dealer = await createDealer(env.DB, {
       email: readEmail(form),

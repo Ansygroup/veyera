@@ -19,7 +19,7 @@ async function postPhoto(env: Env, path: string, cookie: string, bytes = PHOTO, 
 }
 
 async function signupForm(env: Env, email: string, name: string, password = "correct horse battery") {
-  const res = await postForm(env, "/signup", { email, name, password });
+  const res = await postForm(env, "/signup", { email, name, password, code: "test-code" });
   expect(res.status).toBe(303);
   return { cookie: cookieOf(res), location: res.headers.get("location") };
 }
@@ -49,6 +49,7 @@ describe("dealer dashboard", () => {
       email: "owner@example.com",
       name: "Caspian Motors",
       password: "correct horse battery",
+      code: "test-code",
     });
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/dashboard");
@@ -68,6 +69,7 @@ describe("dealer dashboard", () => {
       email: "owner@example.com",
       name: "Another Dealer",
       password: "correct horse battery",
+      code: "test-code",
     });
     expect(dup.status).toBe(409);
     expect(dup.headers.get("set-cookie")).toBeNull();

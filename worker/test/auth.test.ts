@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index";
 import { makeD1 } from "./d1-sqlite";
-import { schemaSql } from "./harness";
+import { TEST_CODE, schemaSql } from "./harness";
 
 const schema = schemaSql();
 
@@ -10,7 +10,7 @@ type Harness = { env: { DB: D1Database; SECURE_COOKIES: string }; raw: ReturnTyp
 function setup(): Harness {
   const { d1, raw } = makeD1();
   raw.exec(schema);
-  return { env: { DB: d1, SECURE_COOKIES: "0" }, raw };
+  return { env: { DB: d1, SECURE_COOKIES: "0", SIGNUP_CODE: TEST_CODE }, raw };
 }
 
 function call(env: Harness["env"], path: string, init: { method?: string; body?: unknown; cookie?: string } = {}) {
@@ -30,7 +30,7 @@ function call(env: Harness["env"], path: string, init: { method?: string; body?:
 const cookieOf = (res: Response): string => (res.headers.get("set-cookie") ?? "").split(";")[0];
 
 async function signup(env: Harness["env"], email: string, name: string, password = "correct horse battery") {
-  const res = await call(env, "/api/auth/signup", { body: { email, name, password } });
+  const res = await call(env, "/api/auth/signup", { body: { email, name, password, code: TEST_CODE } });
   expect(res.status).toBe(201);
   const body = (await res.json()) as { dealer: { id: string; slug: string } };
   return { dealer: body.dealer, cookie: cookieOf(res) };
@@ -44,7 +44,7 @@ describe("dealer auth", () => {
 
   it("signs a dealer up, sets an HttpOnly session cookie, and answers /api/me", async () => {
     const res = await call(h.env, "/api/auth/signup", {
-      body: { email: "Owner@Example.com", name: "Caspian Auto Sales", password: "correct horse battery" },
+      body: { email: "Owner@Example.com", name: "Caspian Auto Sales", password: "correct horse battery", code: TEST_CODE },
     });
     expect(res.status).toBe(201);
     const setCookie = res.headers.get("set-cookie") ?? "";
@@ -63,7 +63,7 @@ describe("dealer auth", () => {
   it("refuses a second dealer on the same email", async () => {
     await signup(h.env, "owner@example.com", "Caspian Auto Sales");
     const dup = await call(h.env, "/api/auth/signup", {
-      body: { email: "OWNER@example.com", name: "Someone Else", password: "another long password" },
+      body: { email: "OWNER@example.com", name: "Someone Else", password: "another long password", code: TEST_CODE },
     });
     expect(dup.status).toBe(409);
   });
@@ -78,9 +78,9 @@ describe("dealer auth", () => {
   });
 
   it("validates email and password on signup", async () => {
-    const badEmail = await call(h.env, "/api/auth/signup", { body: { email: "nope", name: "X Dealer", password: "long enough" } });
+    const badEmail = await call(h.env, "/api/auth/signup", { body: { email: "nope", name: "X Dealer", password: "long enough", code: TEST_CODE } });
     expect(badEmail.status).toBe(400);
-    const shortPass = await call(h.env, "/api/auth/signup", { body: { email: "a@b.co", name: "X Dealer", password: "short" } });
+    const shortPass = await call(h.env, "/api/auth/signup", { body: { email: "a@b.co", name: "X Dealer", password: "short", code: TEST_CODE } });
     expect(shortPass.status).toBe(400);
   });
 

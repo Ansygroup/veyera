@@ -76,6 +76,7 @@ export function authPage(mode: "login" | "signup", error?: string): string {
   ${notice(error)}
   <form class="card" method="post" action="/${isLogin ? "login" : "signup"}">
     ${isLogin ? "" : `<label for="name">اسم المعرض</label><input id="name" name="name" required maxlength="80" autocomplete="organization">`}
+    ${isLogin ? "" : `<label for="code">كود الدعوة</label><input id="code" name="code" required autocomplete="off" spellcheck="false">`}
     <label for="email">الإيميل</label><input id="email" name="email" type="email" required autocomplete="email">
     <label for="password">الباسورد${isLogin ? "" : " (8 حروف على الأقل)"}</label>
     <input id="password" name="password" type="password" required minlength="8" autocomplete="${isLogin ? "current-password" : "new-password"}">

@@ -17,13 +17,14 @@ export function schemaSql(): string {
     .join("\n");
 }
 
-export type Env = { DB: D1Database; SECURE_COOKIES: string };
+export type Env = { DB: D1Database; SECURE_COOKIES: string; SIGNUP_CODE: string };
+export const TEST_CODE = "test-code";
 export type Harness = { env: Env; raw: ReturnType<typeof makeD1>["raw"] };
 
 export function setup(): Harness {
   const { d1, raw } = makeD1();
   raw.exec(schemaSql());
-  return { env: { DB: d1, SECURE_COOKIES: "0" }, raw };
+  return { env: { DB: d1, SECURE_COOKIES: "0", SIGNUP_CODE: TEST_CODE }, raw };
 }
 
 export function call(
@@ -49,7 +50,7 @@ export function call(
 export const cookieOf = (res: Response): string => (res.headers.get("set-cookie") ?? "").split(";")[0];
 
 export async function signup(env: Env, email: string, name: string, password = "correct horse battery") {
-  const res = await call(env, "/api/auth/signup", { body: { email, name, password } });
+  const res = await call(env, "/api/auth/signup", { body: { email, name, password, code: TEST_CODE } });
   expect(res.status).toBe(201);
   const body = (await res.json()) as { dealer: { id: string; slug: string } };
   return { dealer: body.dealer, cookie: cookieOf(res) };
