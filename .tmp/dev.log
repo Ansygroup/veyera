@@ -1,0 +1,239 @@
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m590[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+[2m5:59:57 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m5:59:59 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:00:24 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Charts.tsx[22m
+[2m6:00:26 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m6:00:27 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:04:03 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/CarArt.tsx[22m
+[2m6:04:05 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/CarCard.tsx[22m
+[2m6:04:06 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.tsx[22m
+[2m6:04:06 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/CarDetail.tsx[22m
+[2m6:04:07 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Finance.tsx[22m
+[2m6:04:08 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Drives.tsx[22m
+[2m6:04:52 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:05:02 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/CarArt.tsx[22m
+[2m6:07:25 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:07:49 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/CarDetail.tsx[22m
+[2m6:11:31 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m6:11:32 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/CarCard.tsx[22m
+[2m6:11:32 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:17:45 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/CarDetail.tsx, /src/pages/Finance.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/CarDetail.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Finance.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Help.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Inventory.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Settings.tsx[22m
+[2m6:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m6:18:11 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m6:18:26 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m6:18:28 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Inventory.tsx[22m
+[2m6:18:29 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Inventory.tsx[22m
+[2m6:18:30 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Settings.tsx[22m
+[2m6:19:11 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:19:12 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:19:20 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.tsx[22m
+[2m6:20:27 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m6:20:28 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m6:20:29 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:46:45 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m6:46:46 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m6:46:47 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Help.tsx[22m
+[2m6:47:39 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:47:55 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m6:48:32 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/main.tsx[22m
+[2m6:50:51 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m6:51:50 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/agent.ts[22m
+[2m6:52:37 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Inventory.tsx[22m
+[2m6:52:39 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/agent.ts[22m
+[2m6:55:02 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m6:55:02 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/concierge.css[22m
+[2m6:55:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m6:56:23 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m6:56:50 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m6:57:44 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m6:58:16 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m7:02:08 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m7:05:40 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m7:06:39 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m7:06:40 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m7:06:40 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/agent.ts[22m
+[2m7:08:35 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/main.tsx[22m
+[2m7:10:12 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m7:10:44 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m7:11:47 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m7:13:00 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m7:20:11 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m7:20:11 AM[22m [36m[1m[vite][22m[39m [33mhmr invalidate [39m[2m/src/store.tsx[22m Could not Fast Refresh ("useStore" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m7:20:11 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/store.tsx[22m
+[2m7:20:13 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/agent.ts[22m
+[2m7:20:13 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Inventory.tsx[22m
+[2m7:21:02 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m7:21:03 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m7:22:12 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m7:22:14 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/agent-ui.css[22m
+[2m7:24:37 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m7:34:16 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m7:34:18 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m7:34:19 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m7:34:50 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/agent-ui.css[22m
+[2m7:34:55 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m7:35:11 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/finance.ts[22m
+[2m8:00:43 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/main.tsx[22m
+[2m8:00:44 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m8:00:45 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m8:03:50 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Chrome.tsx[22m
+[2m8:03:51 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m8:05:33 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m8:10:30 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.tsx[22m
+[2m8:17:07 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/lib/i18n.tsx[22m
+[2m8:17:07 AM[22m [36m[1m[vite][22m[39m [33mhmr invalidate [39m[2m/src/lib/i18n.tsx[22m Could not Fast Refresh (new export)
+[2m8:17:07 AM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/i18n.tsx[22m
+[2m8:17:08 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Inventory.tsx[22m
+[2m8:17:09 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Saved.tsx[22m
+[2m8:25:13 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/CarDetail.tsx[22m
+[2m8:25:14 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Sell.tsx[22m
+[2m9:15:30 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Finance.tsx[22m
+[2m9:16:01 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Help.tsx[22m
+[2m9:16:21 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Settings.tsx[22m
+[2m9:16:28 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Settings.tsx[22m
+[2m9:16:32 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Settings.tsx[22m
+[2m9:16:55 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Drives.tsx[22m
+[2m9:17:16 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m9:17:25 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m9:17:34 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m9:17:39 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m9:17:42 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m9:18:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Pro.tsx[22m
+[2m9:18:21 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:18:26 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:18:33 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:18:38 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:22:16 AM[22m [36m[1m[vite][22m[39m [32mvite.config.ts changed, restarting server...[39m
+Re-optimizing dependencies because lockfile has changed
+[2m9:22:16 AM[22m [36m[1m[vite][22m[39m server restarted.
+[2m9:22:38 AM[22m [36m[1m[vite][22m[39m [32mvite.config.ts changed, restarting server...[39m
+[2m9:22:38 AM[22m [36m[1m[vite][22m[39m server restarted.
+[2m9:24:53 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:25:07 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:25:07 AM[22m [31m[1m[vite][22m[39m [31mInternal server error: C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\src\components\Concierge.tsx: Unexpected token, expected "}" (468:38)
+
+[0m [90m 466 |[31m                         [33m<[31m[33mi[31m [33m/[31m[33m>[31m
+ [90m 467 |[31m                       [33m<[31m[33m/[31m[33mspan[31m[33m>[31m
+[31m[1m>[22m[31m[90m 468 |[31m                       {interim [33m||[31m [32m"t("[31m[33mSpeak[31m now — [33mI[31m[32m'm listening.", "تحدث الآن — أسمع.")"}[31m
+ [90m     |[31m                                       [31m[1m^[22m[31m
+ [90m 469 |[31m                     [33m<[31m[33m/[31m[33mp[31m[33m>[31m
+ [90m 470 |[31m                   [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m
+ [90m 471 |[31m                 )}[0m[39m
+  Plugin: [35mvite:react-babel[39m
+  File: [36mC:/Users/ansy0/.config/freebuff-desktop/local-projects/91869145-eb28-48d6-b449-69f5142f967a/src/components/Concierge.tsx[39m:468:38
+[33m  466|                          <i />
+  467|                        </span>
+  468|                        {interim || "t("Speak now — I'm listening.", "تحدث الآن — أسمع.")"}
+     |                                        ^
+  469|                      </p>
+  470|                    </div>[39m
+      at constructor (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:369:19)
+      at TypeScriptParserMixin.raise (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:6612:19)
+      at TypeScriptParserMixin.unexpected (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:6632:16)
+      at TypeScriptParserMixin.expect (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:6952:12)
+      at TypeScriptParserMixin.jsxParseExpressionContainer (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4654:10)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4728:36)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4715:32)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4766:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4776:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8048:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8033:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8013:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13891:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7859:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7864:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7841:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:14100:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7789:21)
+      at C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13802:39
+      at TypeScriptParserMixin.tryParse (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:6978:20)
+      at TypeScriptParserMixin.tsParseMaybeAssign (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13802:18)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13723:19)
+      at C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7753:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:9416:12)
+      at TypeScriptParserMixin.parseMaybeAssignAllowIn (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7753:17)
+      at TypeScriptParserMixin.parseMaybeAssignAllowInOrVoidPattern (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:9483:17)
+      at TypeScriptParserMixin.parseParenAndDistinguishExpression (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8659:28)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8313:23)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4781:20)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8048:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8033:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:8013:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13891:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7859:61)
+      at TypeScriptParserMixin.parseExprOpBaseRightExpr (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7953:34)
+      at TypeScriptParserMixin.parseExprOpRightExpr (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7948:21)
+      at TypeScriptParserMixin.parseExprOp (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7914:27)
+      at TypeScriptParserMixin.parseExprOp (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13236:18)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7868:17)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7841:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:14100:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7789:21)
+      at TypeScriptParserMixin.tsParseMaybeAssign (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13813:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:13723:19)
+      at TypeScriptParserMixin.parseExpressionBase (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7737:23)
+      at C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7733:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:9416:12)
+      at TypeScriptParserMixin.parseExpression (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:7733:17)
+      at TypeScriptParserMixin.jsxParseExpressionContainer (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4649:31)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\ansy0\.config\freebuff-desktop\local-projects\91869145-eb28-48d6-b449-69f5142f967a\node_modules\@babel\parser\lib\index.js:4728:36)
+[2m9:25:57 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:26:06 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:26:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:26:16 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:26:24 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:26:29 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:26:36 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:26:40 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m9:26:43 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:26:49 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m9:26:58 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:05 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:11 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:36 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:40 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:44 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:48 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:52 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:27:59 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:05 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:11 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:17 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:22 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:30 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:34 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:47 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:28:59 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:29:05 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:29:17 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:29:24 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx, /src/components/VoiceAgent.tsx[22m
+[2m9:29:38 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/VoiceAgent.tsx[22m
+[2m10:25:27 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m10:25:31 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m10:25:35 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Concierge.tsx[22m
+[2m10:25:54 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:26:00 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:26:05 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:26:10 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:26:16 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:26:25 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:33:46 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:33:52 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:33:57 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:34:05 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:34:13 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:34:40 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
+[2m10:34:48 AM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/store.tsx[22m
