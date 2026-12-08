@@ -71,7 +71,7 @@ function layout(title: string, body: string, dealer?: UiDealer): string {
   const top = dealer
     ? `<header class="top"><div class="wrap">
         <span class="brand" dir="auto">${esc(dealer.name)}</span>
-        <span class="who">لوحة التحكم · <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">صفحة المعرض</a> · <a href="/account">الحساب</a></span>
+        <span class="who">لوحة التحكم · <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">صفحة المعرض</a> · <a href="/brand">هوية المعرض</a> · <a href="/account">الحساب</a></span>
         <form class="inline" method="post" action="/logout"><button class="ghost" type="submit">خروج</button></form>
       </div></header>`
     : "";
@@ -173,6 +173,59 @@ export function dashboardPage(dealer: UiDealer, cars: UiCar[], opts: { error?: s
   <h2>أضف عربية جديدة</h2>
   ${carForm("/dashboard/cars")}`;
   return layout(`لوحة تحكم ${dealer.name}`, body, dealer);
+}
+
+export type UiBrand = {
+  brand_color: string | null;
+  logo_type: string | null;
+  address: string | null;
+  map_url: string | null;
+  whatsapp: string | null;
+  hours: string | null;
+  about: string | null;
+};
+
+export function brandPage(dealer: UiDealer & UiBrand, opts: { error?: string; ok?: string } = {}): string {
+  const base = `/d/${esc(dealer.slug)}`;
+  const logo = dealer.logo_type
+    ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <img src="${base}/logo" alt="شعار المعرض" style="width:56px;height:56px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)">
+        <span class="muted">الشعار الحالي. ارفع غيره لو عايز تبدله.</span>
+      </div>`
+    : `<p class="muted">مفيش شعار لسه. من غير شعار الصفحة بتطلع باسم المعرض بس.</p>`;
+  const body = `<h1>هوية ${esc(dealer.name)}</h1>
+  ${notice(opts.error, opts.ok)}
+  <p class="muted">كل اللي بتكتبه هنا بيظهر على صفحات معرضك، واللي تسيبه فاضي مش بيظهر خالص.</p>
+  <form class="card" method="post" action="/brand">
+    <div class="row">
+      <div><label for="color">لون المعرض</label>
+        <input id="color" name="brand_color" type="color" value="${esc(dealer.brand_color ?? "#d4f03a")}"></div>
+      <div><label for="whatsapp">رقم الواتساب</label>
+        <input id="whatsapp" name="whatsapp" dir="ltr" placeholder="+201000000000" maxlength="20" value="${esc(dealer.whatsapp ?? "")}"></div>
+    </div>
+    <label for="address">عنوان المعرض</label>
+    <input id="address" name="address" maxlength="200" value="${esc(dealer.address ?? "")}">
+    <label for="map_url">لينك الموقع على الخريطة</label>
+    <input id="map_url" name="map_url" dir="ltr" placeholder="https://maps.google.com/..." maxlength="400" value="${esc(dealer.map_url ?? "")}">
+    <label for="hours">مواعيد العمل</label>
+    <input id="hours" name="hours" maxlength="200" placeholder="السبت للخميس، 10 الصبح لـ8 بالليل" value="${esc(dealer.hours ?? "")}">
+    <label for="about">نبذة عن المعرض</label>
+    <textarea id="about" name="about" maxlength="600" rows="4">${esc(dealer.about ?? "")}</textarea>
+    <div style="margin-top:16px"><button type="submit">احفظ الهوية</button></div>
+  </form>
+  <form class="card" method="post" action="/brand/logo" enctype="multipart/form-data">
+    <h2 style="margin-top:0">شعار المعرض</h2>
+    ${logo}
+    <label for="logo">ارفع الشعار (jpeg أو png أو webp، أقصى 400 كيلو)</label>
+    <div class="row"><input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <div style="flex:0 0 auto"><button type="submit">ارفع الشعار</button></div></div>
+  </form>
+  <div class="card">
+    <h2 style="margin-top:0">صفحات معرضك</h2>
+    <p class="muted">كلهم بنفس الشعار واللون والاسم.</p>
+    <p><a href="${base}" target="_blank" rel="noopener">الرئيسية</a> · <a href="${base}/cars" target="_blank" rel="noopener">العربيات</a> · <a href="${base}/about" target="_blank" rel="noopener">من نحن</a> · <a href="${base}/contact" target="_blank" rel="noopener">اتصل بنا</a></p>
+  </div>`;
+  return layout(`هوية ${dealer.name}`, body, dealer);
 }
 
 export function accountPage(dealer: UiDealer, opts: { error?: string; ok?: string } = {}): string {

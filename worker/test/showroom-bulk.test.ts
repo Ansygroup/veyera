@@ -90,6 +90,6 @@ describe("a new dealer filling their showroom", () => {
     await postForm(h.env, "/dashboard/cars", { ...cars[0], status: "draft" }, cookie);
     const page = await (await call(h.env, "/d/draft-motors")).text();
     expect(page).not.toContain(cars[0].title);
-    expect(page).toContain("0 عربية معروضة");
+    expect(page).toContain("المعرض لسه مضافش عربيات");
   });
 });

@@ -20,6 +20,11 @@ import {
   deleteSession,
   findDealerByEmail,
   findDealerRowById,
+  logoOf,
+  profileById,
+  profileBySlug,
+  setLogo,
+  updateBrand,
   findDealerBySlug,
   getCar,
   getPhoto,
@@ -34,8 +39,8 @@ import {
   type Dealer,
 } from "./db";
 import { carFields, dealerName, email as readEmail, password as readPassword, photoContentType } from "./validate";
-import { showroomHtml, type PageCar } from "./page";
-import { accountPage, authPage, dashboardPage, errorPage, type UiCar } from "./ui";
+import { aboutPage, carPage, carsPage, contactPage, homePage, notFoundPage, type Brand, type PageCar } from "./page";
+import { accountPage, authPage, brandPage, dashboardPage, errorPage, type UiCar } from "./ui";
 
 export interface Env {
   DB: D1Database;
@@ -197,22 +202,121 @@ async function publicDealer({ env, params }: Ctx): Promise<Response> {
 
 const HTML = { "content-type": "text/html; charset=utf-8" };
 
-function notFoundPage(): string {
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة مش موجودة</title>
-<style>:root{--bg:#0d0f10;--text:#f1f3f4;--muted:#9aa0a6}body{margin:0;background:var(--bg);color:var(--text);
-font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-p{color:var(--muted)}</style></head><body><div><h1>الصفحة مش موجودة</h1><p>مفيش معرض بالاسم ده.</p></div></body></html>`;
+/** Turns a dealer row into the values the public template renders. */
+const brandOf = (p: {
+  name: string; slug: string; brand_color: string | null; logo_type: string | null;
+  address: string | null; map_url: string | null; whatsapp: string | null; hours: string | null; about: string | null;
+}): Brand => ({
+  name: p.name,
+  slug: p.slug,
+  color: p.brand_color,
+  hasLogo: !!p.logo_type,
+  address: p.address ?? "",
+  mapUrl: p.map_url ?? "",
+  whatsapp: p.whatsapp ?? "",
+  hours: p.hours ?? "",
+  about: p.about ?? "",
+});
+
+const notFound = () => new Response(notFoundPage(), { status: 404, headers: HTML });
+const publicPage = (html: string) => new Response(html, { headers: { ...HTML, "cache-control": "public, max-age=60" } });
+
+/** The dealer's public site: /d/<slug> and its pages. */
+async function showroom({ env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  return publicPage(homePage(brandOf(profile), await publicCars(env, profile.id)));
 }
 
-/** The dealer's public showroom page: /d/<slug>. */
-async function showroom({ env, params }: Ctx): Promise<Response> {
-  const dealer = await findDealerBySlug(env.DB, params.slug);
-  if (!dealer) return new Response(notFoundPage(), { status: 404, headers: HTML });
-  const cars = await publicCars(env, dealer.id);
-  return new Response(showroomHtml({ name: dealer.name, slug: dealer.slug }, cars), {
-    headers: { ...HTML, "cache-control": "public, max-age=60" },
+async function showroomCars({ env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  return publicPage(carsPage(brandOf(profile), await publicCars(env, profile.id)));
+}
+
+async function showroomCar({ env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  const car = (await publicCars(env, profile.id)).find((c) => c.id === params.id);
+  if (!car) return notFound();
+  return publicPage(carPage(brandOf(profile), car));
+}
+
+async function showroomAbout({ env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  return publicPage(aboutPage(brandOf(profile)));
+}
+
+async function showroomContact({ env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  return publicPage(contactPage(brandOf(profile)));
+}
+
+async function showroomLogo({ env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  const logo = await logoOf(env.DB, profile.id);
+  if (!logo) return json({ error: "not found" }, 404);
+  const bytes = logo.logo_bytes instanceof ArrayBuffer ? new Uint8Array(logo.logo_bytes) : new Uint8Array(logo.logo_bytes);
+  return new Response(bytes, { headers: { "content-type": logo.logo_type, "cache-control": "public, max-age=300" } });
+}
+
+const BRAND_MAX_LOGO = 400 * 1024;
+const clean = (value: string | undefined): string | null => {
+  const trimmed = (value ?? "").trim();
+  return trimmed ? trimmed.slice(0, 600) : null;
+};
+
+async function brandView({ req, env, url }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const profile = await profileById(env.DB, dealer.id);
+  if (!profile) return REDIRECT("/login");
+  return page(brandPage(profile, { error: url.searchParams.get("err") ?? undefined, ok: url.searchParams.get("ok") ?? undefined }));
+}
+
+async function brandSubmit({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const form = await formBody(req);
+  const back = (message: string) => REDIRECT(`/brand?err=${encodeURIComponent(message)}`);
+  const color = (form.brand_color ?? "").trim();
+  if (color && !/^#[0-9a-fA-F]{6}$/.test(color)) return back("اللون لازم يكون كود هيكس زي #d4f03a");
+  const mapUrl = (form.map_url ?? "").trim();
+  if (mapUrl && !/^https?:\/\//i.test(mapUrl)) return back("لينك الخريطة لازم يبدأ بـ http");
+  const whatsapp = (form.whatsapp ?? "").trim();
+  if (whatsapp && !/^[+\d][\d\s-]{5,19}$/.test(whatsapp)) return back("رقم الواتساب مش صحيح");
+  await updateBrand(env.DB, dealer.id, {
+    brand_color: color || null,
+    address: clean(form.address),
+    map_url: mapUrl || null,
+    whatsapp: whatsapp || null,
+    hours: clean(form.hours),
+    about: clean(form.about),
   });
+  return REDIRECT(`/brand?ok=${encodeURIComponent("هوية المعرض اتحفظت")}`);
+}
+
+async function brandLogo({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const type = req.headers.get("content-type") ?? "";
+  if (!type.includes("form-data")) throw new HttpError(400, "form expected");
+  const form = await req.formData();
+  const file = form.get("logo");
+  if (!(file instanceof File) || file.size === 0) return REDIRECT(`/brand?err=${encodeURIComponent("اختار صورة الشعار الأول")}`);
+  if (file.size > BRAND_MAX_LOGO) return REDIRECT(`/brand?err=${encodeURIComponent("الشعار أكبر من 400 كيلو")}`);
+  let contentType: string;
+  try {
+    contentType = photoContentType(file.type);
+  } catch {
+    return REDIRECT(`/brand?err=${encodeURIComponent("الشعار لازم يكون صورة jpeg أو png أو webp")}`);
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  await setLogo(env.DB, dealer.id, contentType, bytes);
+  return REDIRECT(`/brand?ok=${encodeURIComponent("الشعار اتحفظ")}`);
 }
 
 const REDIRECT = (location: string, extra: Record<string, string> = {}) =>
@@ -443,6 +547,14 @@ const routes: Array<[string, string, (ctx: Ctx) => Promise<Response>]> = [
   ["GET", "/media/:photoId", servePhoto],
   ["GET", "/api/public/dealer/:slug", publicDealer],
   ["GET", "/d/:slug", showroom],
+  ["GET", "/d/:slug/cars", showroomCars],
+  ["GET", "/d/:slug/cars/:id", showroomCar],
+  ["GET", "/d/:slug/about", showroomAbout],
+  ["GET", "/d/:slug/contact", showroomContact],
+  ["GET", "/d/:slug/logo", showroomLogo],
+  ["GET", "/brand", brandView],
+  ["POST", "/brand", brandSubmit],
+  ["POST", "/brand/logo", brandLogo],
   ["GET", "/", root],
   ["GET", "/login", loginPage],
   ["POST", "/login", loginSubmit],

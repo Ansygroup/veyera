@@ -17,6 +17,60 @@ export const DEFAULT_ITERATIONS = PBKDF2_ITERATIONS;
 
 export type Dealer = Pick<DealerRow, "id" | "email" | "name" | "slug">;
 
+/** The white-label fields a showroom page renders. Every one is optional: an
+ * empty field means the dealer has not filled it in, never a made-up value. */
+export type DealerProfile = Dealer & {
+  brand_color: string | null;
+  logo_type: string | null;
+  address: string | null;
+  map_url: string | null;
+  whatsapp: string | null;
+  hours: string | null;
+  about: string | null;
+  chatora_key: string | null;
+  chatora_on: number;
+};
+
+const PROFILE_COLUMNS =
+  "id, email, name, slug, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on";
+
+export async function profileById(db: D1Database, id: string): Promise<DealerProfile | null> {
+  return (await db.prepare(`SELECT ${PROFILE_COLUMNS} FROM dealers WHERE id = ?`).bind(id).first<DealerProfile>()) ?? null;
+}
+
+export async function profileBySlug(db: D1Database, slug: string): Promise<DealerProfile | null> {
+  return (await db.prepare(`SELECT ${PROFILE_COLUMNS} FROM dealers WHERE slug = ?`).bind(slug).first<DealerProfile>()) ?? null;
+}
+
+export type BrandInput = {
+  brand_color: string | null;
+  address: string | null;
+  map_url: string | null;
+  whatsapp: string | null;
+  hours: string | null;
+  about: string | null;
+};
+
+export async function updateBrand(db: D1Database, dealerId: string, brand: BrandInput): Promise<void> {
+  await db
+    .prepare("UPDATE dealers SET brand_color = ?, address = ?, map_url = ?, whatsapp = ?, hours = ?, about = ? WHERE id = ?")
+    .bind(brand.brand_color, brand.address, brand.map_url, brand.whatsapp, brand.hours, brand.about, dealerId)
+    .run();
+}
+
+export async function setLogo(db: D1Database, dealerId: string, contentType: string, bytes: Uint8Array): Promise<void> {
+  await db.prepare("UPDATE dealers SET logo_type = ?, logo_bytes = ? WHERE id = ?").bind(contentType, bytes, dealerId).run();
+}
+
+export async function logoOf(db: D1Database, dealerId: string): Promise<{ logo_type: string; logo_bytes: number[] | ArrayBuffer } | null> {
+  return (
+    (await db
+      .prepare("SELECT logo_type, logo_bytes FROM dealers WHERE id = ? AND logo_bytes IS NOT NULL")
+      .bind(dealerId)
+      .first<{ logo_type: string; logo_bytes: number[] | ArrayBuffer }>()) ?? null
+  );
+}
+
 export type CarRow = {
   id: string;
   dealer_id: string;
