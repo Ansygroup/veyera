@@ -1,4 +1,4 @@
-import { hashPassword, newId, newSessionToken, sha256Hex, SESSION_DAYS, type StoredPassword } from "./auth";
+import { PBKDF2_ITERATIONS, hashPassword, newId, newSessionToken, sha256Hex, SESSION_DAYS, type StoredPassword } from "./auth";
 import { slugify } from "./validate";
 
 export type DealerRow = {
@@ -12,8 +12,8 @@ export type DealerRow = {
   created_at: string;
 };
 
-/** Iterations used for new passwords; older rows carry their own count. */
-export const DEFAULT_ITERATIONS = 210_000;
+/** The live dealers table has no iteration column, so the count lives in code. */
+export const DEFAULT_ITERATIONS = PBKDF2_ITERATIONS;
 
 export type Dealer = Pick<DealerRow, "id" | "email" | "name" | "slug">;
 
@@ -295,6 +295,15 @@ export async function deletePhoto(
   return Boolean(res.meta && Number(res.meta.changes) > 0);
 }
 
+/** D1 hands blobs back as a plain number array in the Workers runtime, and as a
+ * typed array in tests. Normalise both to bytes before anything serves them. */
+export function toBytes(value: unknown): Uint8Array {
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (Array.isArray(value)) return Uint8Array.from(value as number[]);
+  return new Uint8Array(0);
+}
+
 /** Public photo bytes by id. The id is unguessable, which is what makes it safe to serve. */
 export async function getPhoto(
   db: D1Database,
@@ -303,8 +312,9 @@ export async function getPhoto(
   const row = await db
     .prepare("SELECT bytes, content_type FROM car_photos WHERE id = ?")
     .bind(photoId)
-    .first<{ bytes: Uint8Array; content_type: string }>();
-  return row ?? null;
+    .first<{ bytes: unknown; content_type: string }>();
+  if (!row) return null;
+  return { bytes: toBytes(row.bytes), content_type: row.content_type };
 }
 
 export async function findDealerBySlug(db: D1Database, slug: string): Promise<Dealer | null> {

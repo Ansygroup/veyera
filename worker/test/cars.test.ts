@@ -219,3 +219,13 @@ describe("dealer cars", () => {
     expect((await call(h.env, `/media/${photo.id}`)).status).toBe(404);
   });
 });
+
+describe("photo bytes", () => {
+  it("normalises every shape D1 can return for a blob", async () => {
+    const { toBytes } = await import("../src/db");
+    expect(Array.from(toBytes(new Uint8Array([1, 2, 3])))).toEqual([1, 2, 3]);
+    expect(Array.from(toBytes([4, 5]))).toEqual([4, 5]);
+    expect(Array.from(toBytes(new Uint8Array([6, 7]).buffer))).toEqual([6, 7]);
+    expect(toBytes(null).byteLength).toBe(0);
+  });
+});

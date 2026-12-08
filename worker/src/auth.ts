@@ -3,7 +3,7 @@
 
 export const SESSION_COOKIE = "veyera_session";
 export const SESSION_DAYS = 30;
-export const PBKDF2_ITERATIONS = 210_000;
+export const PBKDF2_ITERATIONS = 100_000;
 const KEY_BYTES = 32;
 
 const enc = new TextEncoder();
