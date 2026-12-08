@@ -2,6 +2,11 @@ name = "veyera-worker"
 main = "worker/src/index.ts"
 compatibility_date = "2026-12-01"
 
+# Preview visit log: our own egress IP, so our checks are not counted as dealer
+# visits. VISIT_SALT and VISITS_KEY are Worker secrets, not vars.
+[vars]
+INTERNAL_IPS = "35.93.89.25,48.46.76.129"
+
 # Step 1 only needs D1. R2/KV bindings come with the photo step.
 [[d1_databases]]
 binding = "DB"

@@ -65,6 +65,12 @@ export interface Env {
   AI?: { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
   /** Swap-in for the geocoder so tests never touch the network. */
   GEOCODE_FETCH?: typeof fetch;
+  /** Comma-separated egress IPs we browse from; a visit from one of them is internal. */
+  INTERNAL_IPS?: string;
+  /** Salt for the visit IP hash. Changing it makes old hashes uncomparable. */
+  VISIT_SALT?: string;
+  /** When set, /api/public/visits only answers with this key. */
+  VISITS_KEY?: string;
 }
 
 type Ctx = { req: Request; env: Env; url: URL; params: Record<string, string> };
@@ -570,7 +576,47 @@ async function health({ env }: Ctx): Promise<Response> {
 const VIEWS_DDL =
   "CREATE TABLE IF NOT EXISTS showroom_views (slug TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)";
 
-async function recordView({ env, params }: Ctx): Promise<Response> {
+// One row per preview page load, so internal checks can be told apart from a
+// dealer actually opening the link. The counter above stays the public number.
+const VISITS_DDL = [
+  "CREATE TABLE IF NOT EXISTS preview_visits (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, slug TEXT NOT NULL, country TEXT, ip_hash TEXT, ua TEXT, referer TEXT, bot_score INTEGER, is_internal INTEGER NOT NULL DEFAULT 0)",
+  "CREATE INDEX IF NOT EXISTS preview_visits_slug_ts ON preview_visits (slug, ts)",
+];
+
+// Anything that is a script rather than a person browsing. Our own checks run
+// from curl and from the cloud browser, so both land here as internal.
+const AUTOMATION_UA =
+  /headlesschrome|playwright|puppeteer|phantomjs|selenium|cloudbrowser|chrome-lighthouse|curl\/|wget\/|python-requests|python-urllib|node-fetch|undici|axios\/|go-http-client|okhttp|libwww|httpclient/i;
+
+async function sha16(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("") //
+    .slice(0, 16);
+}
+
+function visitFacts(req: Request, env: Env) {
+  const cf = (req as unknown as { cf?: Record<string, unknown> }).cf || {};
+  const ip = String(cf.connectingIp || req.headers.get("cf-connecting-ip") || "");
+  const ua = req.headers.get("user-agent") || "";
+  const bot = (cf.botManagement as { score?: number } | undefined)?.score;
+  const listed = String(env.INTERNAL_IPS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const internal = !ua || listed.includes(ip) || AUTOMATION_UA.test(ua);
+  return {
+    ip,
+    ua,
+    country: cf.country ? String(cf.country) : null,
+    bot_score: typeof bot === "number" ? bot : null,
+    is_internal: internal,
+  };
+}
+
+async function recordView({ req, env, params }: Ctx): Promise<Response> {
   const slug = String(params.slug || "").trim().toLowerCase();
   if (!/^[a-z0-9-]{2,64}$/.test(slug)) return json({ ok: false, error: "bad slug" }, 400);
   await env.DB.prepare(VIEWS_DDL).run();
@@ -579,6 +625,29 @@ async function recordView({ env, params }: Ctx): Promise<Response> {
   )
     .bind(slug, new Date().toISOString())
     .run();
+  // The visit log is extra detail: a failure here must not lose the count.
+  try {
+    for (const ddl of VISITS_DDL) await env.DB.prepare(ddl).run();
+    const facts = visitFacts(req, env);
+    const salt = env.VISIT_SALT || "veyera-previews";
+    const ipHash = facts.ip ? await sha16(`${salt}:${facts.ip}`) : null;
+    await env.DB.prepare(
+      "INSERT INTO preview_visits (ts, slug, country, ip_hash, ua, referer, bot_score, is_internal) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+      .bind(
+        new Date().toISOString(),
+        slug,
+        facts.country,
+        ipHash,
+        facts.ua.slice(0, 400),
+        (req.headers.get("referer") || "").slice(0, 400),
+        facts.bot_score,
+        facts.is_internal ? 1 : 0,
+      )
+      .run();
+  } catch (err) {
+    console.error("visit log failed", err);
+  }
   const row = await env.DB.prepare("SELECT n FROM showroom_views WHERE slug = ?").bind(slug).first<{ n: number }>();
   return json({ slug, views: Number(row?.n ?? 0) });
 }
@@ -593,6 +662,63 @@ async function listViews({ env }: Ctx): Promise<Response> {
   const showrooms = rows.results ?? [];
   const total = showrooms.reduce((sum, r) => sum + Number(r.n ?? 0), 0);
   return json({ total, showrooms });
+}
+
+/** One-time repair: rows written before an internal IP was listed get flagged. */
+async function backfillVisits({ env, url }: Ctx): Promise<Response> {
+  const key = env.VISITS_KEY || "";
+  if (!key || url.searchParams.get("key") !== key) return json({ error: "not_found" }, 404);
+  for (const ddl of VISITS_DDL) await env.DB.prepare(ddl).run();
+  const salt = env.VISIT_SALT || "veyera-previews";
+  const ips = String(env.INTERNAL_IPS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  let fixed = 0;
+  for (const ip of ips) {
+    const h = await sha16(`${salt}:${ip}`);
+    const res = await env.DB.prepare("UPDATE preview_visits SET is_internal = 1 WHERE ip_hash = ? AND is_internal = 0")
+      .bind(h)
+      .run();
+    fixed += Number((res as unknown as { meta?: { changes?: number } }).meta?.changes ?? 0);
+  }
+  return json({ fixed, internal_ips: ips.length });
+}
+
+/** Internal vs external preview visits per showroom. Requires ?key=<VISITS_KEY>. */
+async function listVisits({ env, url }: Ctx): Promise<Response> {
+  const key = env.VISITS_KEY || "";
+  if (key && url.searchParams.get("key") !== key) return json({ error: "not_found" }, 404);
+  for (const ddl of VISITS_DDL) await env.DB.prepare(ddl).run();
+  const days = Math.min(Math.max(Number(url.searchParams.get("days") || 7) || 7, 1), 90);
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const per = await env.DB.prepare(
+    "SELECT slug, SUM(CASE WHEN is_internal = 0 THEN 1 ELSE 0 END) AS external, SUM(CASE WHEN is_internal = 1 THEN 1 ELSE 0 END) AS internal, MAX(CASE WHEN is_internal = 0 THEN ts END) AS last_external_at FROM preview_visits WHERE ts >= ? GROUP BY slug ORDER BY external DESC, slug",
+  )
+    .bind(since)
+    .all<{ slug: string; external: number; internal: number; last_external_at: string | null }>();
+  const showrooms = (per.results ?? []).map((r) => ({
+    slug: r.slug,
+    external: Number(r.external ?? 0),
+    internal: Number(r.internal ?? 0),
+    last_external_at: r.last_external_at,
+  }));
+  const out: Record<string, unknown> = {
+    days,
+    since,
+    totals: {
+      external: showrooms.reduce((s, r) => s + r.external, 0),
+      internal: showrooms.reduce((s, r) => s + r.internal, 0),
+    },
+    showrooms,
+  };
+  const rows = await env.DB.prepare(
+    "SELECT ts, slug, country, ip_hash, ua, referer, bot_score, is_internal FROM preview_visits WHERE ts >= ? ORDER BY ts DESC LIMIT 200",
+  )
+    .bind(since)
+    .all();
+  out.recent = rows.results ?? [];
+  return json(out);
 }
 
 // ---------------------------------------------------------------- routing
@@ -622,6 +748,8 @@ const ROUTES: [string, string, (ctx: Ctx) => Promise<Response>][] = [
   ["DELETE", "/api/dealer/account", deleteAccount],
   ["POST", "/api/public/view/:slug", recordView],
   ["GET", "/api/public/views", listViews],
+  ["GET", "/api/public/visits", listVisits],
+  ["POST", "/api/public/visits/backfill", backfillVisits],
   ["GET", "/api/health", health],
 ];
 
