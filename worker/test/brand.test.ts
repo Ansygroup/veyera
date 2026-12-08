@@ -133,6 +133,35 @@ describe("dealer identity", () => {
     }
   });
 
+  it("puts a real map on the contact page once the address is geocoded, and caches the point", async () => {
+    let asked = 0;
+    const fake: typeof fetch = async () => {
+      asked += 1;
+      return new Response(JSON.stringify([{ lat: "30.0131", lon: "31.2089" }]), { status: 200 });
+    };
+    const env = { ...h.env, GEOCODE_FETCH: fake };
+    const cookie = await newDealer(env, "a@example.com", "Caspian Motors");
+    await postForm(env, "/brand", { address: "الجيزة، مصر" }, cookie);
+    expect(asked).toBe(1);
+    const contact = await (await call(env, "/d/caspian-motors/contact")).text();
+    expect(contact).toContain("openstreetmap.org/export/embed.html");
+    expect(contact).toContain("marker=30.01310%2C31.20890");
+
+    await postForm(env, "/brand", { address: "الجيزة، مصر", hours: "10 لـ8" }, cookie);
+    expect(asked).toBe(1);
+    const again = await (await call(env, "/d/caspian-motors/contact")).text();
+    expect(again).toContain("openstreetmap.org/export/embed.html");
+  });
+
+  it("falls back to the address card when the address cannot be found", async () => {
+    const cookie = await newDealer(h.env, "a@example.com", "Caspian Motors");
+    await postForm(h.env, "/brand", { address: "مكان مش موجود خالص" }, cookie);
+    const contact = await (await call(h.env, "/d/caspian-motors/contact")).text();
+    expect(contact).not.toContain("openstreetmap.org/export/embed.html");
+    expect(contact).toContain("موقع المعرض");
+    expect(contact).toContain("افتح الموقع على الخريطة");
+  });
+
   it("shows an empty page honestly when nothing is filled in", async () => {
     await newDealer(h.env, "a@example.com", "Caspian Motors");
     const about = await (await call(h.env, "/d/caspian-motors/about")).text();

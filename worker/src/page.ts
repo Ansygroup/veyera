@@ -25,6 +25,8 @@ export type Brand = {
   whatsapp: string;
   hours: string;
   about: string;
+  lat: number | null;
+  lon: number | null;
   chatOn: boolean;
   chatEmbed: string | null;
   flash?: string;
@@ -40,6 +42,21 @@ const DEFAULT_ACCENT = "#d4f03a";
 /** Only a plain 6-digit hex is accepted; anything else falls back to the default. */
 export function safeColor(color: string | null | undefined): string {
   return color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : DEFAULT_ACCENT;
+}
+
+/** A lighter take on the dealer's colour, for text on the dark background. */
+export function textAccent(color: string): string {
+  const n = parseInt(color.slice(1), 16);
+  const mix = (c: number) => Math.round(c + (255 - c) * 0.45);
+  const [r, g, b] = [mix((n >> 16) & 255), mix((n >> 8) & 255), mix(n & 255)];
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** OpenStreetMap embed for the stored coordinates. */
+export function osmEmbed(lat: number, lon: number): string {
+  const d = 0.008;
+  const bbox = [lon - d, lat - d, lon + d, lat + d].map((v) => v.toFixed(5)).join("%2C");
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)}%2C${lon.toFixed(5)}`;
 }
 
 /** Dark ink on a light accent, light ink on a dark one. */
@@ -81,7 +98,7 @@ const CSS = `
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
   font:400 16px/1.6 system-ui,-apple-system,"Segoe UI","IBM Plex Sans Arabic",sans-serif}
-a{color:var(--accent);text-decoration:none}
+a{color:var(--accent-text);text-decoration:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 header{border-bottom:1px solid var(--line);background:var(--panel)}
 header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
@@ -94,9 +111,14 @@ nav a.on{color:var(--accent)}
 h1{font-size:26px;margin:0 0 6px}
 h2{font-size:20px;margin:0 0 12px}
 main{padding:26px 0 40px}
-.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px;
+  display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero .txt{flex:1 1 320px;min-width:0}
+.hero .cta{flex:0 0 auto}
+.brand .mark{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:18px;line-height:1}
 .hero p{margin:0;color:var(--muted)}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .car{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;color:var(--text)}
 .shot{aspect-ratio:4/3;background:var(--panel-2);display:flex;align-items:center;justify-content:center}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
@@ -104,7 +126,7 @@ main{padding:26px 0 40px}
 .body{padding:14px;display:flex;flex-direction:column;gap:6px}
 h3{margin:0;font-size:17px}
 .meta{margin:0;color:var(--muted);font-size:14px}
-.price{font-weight:700;font-size:18px;color:var(--accent)}
+.price{font-weight:700;font-size:18px;color:var(--accent-text)}
 .price small{color:var(--muted);font-weight:500;font-size:13px}
 .muted{color:var(--muted);font-weight:500;font-size:14px}
 .notes{margin:0;color:var(--muted);font-size:14px;white-space:pre-wrap}
@@ -121,6 +143,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:1
 dt{color:var(--muted)}
 dd{margin:0}
 .map{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;line-height:0}
+.map{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;line-height:0}
+.map iframe{width:100%;height:300px;border:0}
 .mapcard{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .flash{background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:12px;padding:12px 14px;margin:16px 0}
 .chat-fab{position:fixed;inset-inline-start:18px;bottom:18px;z-index:50;background:var(--accent);color:var(--accent-ink);
@@ -174,7 +198,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)s
 
 function shell(brand: Brand, nav: Nav, title: string, body: string): string {
   const accent = safeColor(brand.color);
-  const logo = brand.hasLogo ? `<img src="/d/${esc(brand.slug)}/logo" alt="${esc(brand.name)}">` : "";
+  const initial = (brand.name.trim()[0] ?? "?").toUpperCase();
+  const logo = brand.hasLogo
+    ? `<img src="/d/${esc(brand.slug)}/logo" alt="${esc(brand.name)}">`
+    : `<span class="mark" aria-hidden="true">${esc(initial)}</span>`;
   const link = (href: string, key: Nav, text: string) =>
     `<a href="${href}"${nav === key ? ' class="on"' : ""}>${text}</a>`;
   const base = `/d/${esc(brand.slug)}`;
@@ -190,7 +217,7 @@ ${brand.hasLogo ? `<link rel="icon" href="${base}/logo">` : ""}
 <style>:root{
   --bg:#0d0f10; --panel:#15181b; --panel-2:#1b1f23; --line:#262b30;
   --text:#f1f3f4; --muted:#9aa0a6;
-  --accent:${accent}; --accent-ink:${inkFor(accent)};
+  --accent:${accent}; --accent-ink:${inkFor(accent)}; --accent-text:${textAccent(accent)};
 }${CSS}</style>
 </head>
 <body>
@@ -214,9 +241,10 @@ export function homePage(brand: Brand, cars: PageCar[]): string {
   const lead = cars.length
     ? `<p>${cars.length} عربية معروضة${brand.hours ? ` · ${esc(brand.hours)}` : ""}</p>`
     : `<p>المعرض لسه مضافش عربيات.</p>`;
-  const hero = `<section class="hero"><h1 dir="auto">${esc(brand.name)}</h1>${lead}
-    ${brand.address ? `<p dir="auto">${esc(brand.address)}</p>` : ""}
-    ${whatsappButton(brand, `مرحبا، عايز أستفسر عن العربيات المتاحة عند ${brand.name}`)}
+  const hero = `<section class="hero">
+    <div class="txt"><h1 dir="auto">${esc(brand.name)}</h1>${lead}
+      ${brand.address ? `<p dir="auto">${esc(brand.address)}</p>` : ""}</div>
+    <div class="cta">${whatsappButton(brand, `مرحبا، عايز أستفسر عن العربيات المتاحة عند ${brand.name}`)}</div>
   </section>`;
   const shown = cars.slice(0, 6);
   const grid = shown.length ? `<section class="grid">${shown.map((c) => carCard(brand, c)).join("")}</section>` : "";
@@ -280,12 +308,17 @@ export function contactPage(brand: Brand): string {
           <p dir="auto" style="margin:0">${esc(brand.address || brand.mapUrl)}</p>
           ${mapLink}</div>`
       : "";
+  const call = wa ? `<a class="btn ghost" href="tel:+${wa}" dir="ltr">اتصل: +${wa}</a>` : "";
+  const map =
+    brand.lat !== null && brand.lon !== null
+      ? `<div class="map"><iframe title="خريطة ${esc(brand.name)}" loading="lazy" src="${esc(osmEmbed(brand.lat, brand.lon))}"></iframe></div>`
+      : mapCard;
   const body = `<h1>اتصل بـ${esc(brand.name)}</h1>
     ${brand.address ? `<p class="muted" dir="auto">${esc(brand.address)}</p>` : ""}
-    ${brand.hours ? `<p class="muted" dir="auto">${esc(brand.hours)}</p>` : ""}
+    ${brand.hours ? `<p class="muted" dir="auto">المواعيد: ${esc(brand.hours)}</p>` : ""}
     ${wa ? `<p class="muted" dir="ltr">+${wa}</p>` : ""}
-    ${whatsappButton(brand, `مرحبا ${brand.name}، عايز أستفسر عن عربية`)}
-    ${mapCard}`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${whatsappButton(brand, `مرحبا ${brand.name}، عايز أستفسر عن عربية`)}${call}</div>
+    ${map}`;
   return shell(brand, "contact", `اتصل بـ${brand.name}`, body);
 }
 

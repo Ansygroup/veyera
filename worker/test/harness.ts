@@ -17,14 +17,16 @@ export function schemaSql(): string {
     .join("\n");
 }
 
-export type Env = { DB: D1Database; SECURE_COOKIES: string; SIGNUP_CODE: string };
+export type Env = { DB: D1Database; SECURE_COOKIES: string; SIGNUP_CODE: string; GEOCODE_FETCH?: typeof fetch };
 export const TEST_CODE = "test-code";
 export type Harness = { env: Env; raw: ReturnType<typeof makeD1>["raw"] };
 
 export function setup(): Harness {
   const { d1, raw } = makeD1();
   raw.exec(schemaSql());
-  return { env: { DB: d1, SECURE_COOKIES: "0", SIGNUP_CODE: TEST_CODE }, raw };
+  const noGeo: typeof fetch = async () =>
+    new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+  return { env: { DB: d1, SECURE_COOKIES: "0", SIGNUP_CODE: TEST_CODE, GEOCODE_FETCH: noGeo }, raw };
 }
 
 export function call(

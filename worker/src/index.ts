@@ -27,6 +27,7 @@ import {
   markLeadsSeen,
   matchCars,
   setChatora,
+  setGeo,
   profileById,
   profileBySlug,
   setLogo,
@@ -53,6 +54,8 @@ export interface Env {
   SECURE_COOKIES?: string;
   /** Shared invite code a dealer needs to open an account. Unset means signup is closed. */
   SIGNUP_CODE?: string;
+  /** Swap-in for the geocoder so tests never touch the network. */
+  GEOCODE_FETCH?: typeof fetch;
 }
 
 type Ctx = { req: Request; env: Env; url: URL; params: Record<string, string> };
@@ -212,7 +215,7 @@ const HTML = { "content-type": "text/html; charset=utf-8" };
 const brandOf = (p: {
   name: string; slug: string; brand_color: string | null; logo_type: string | null;
   address: string | null; map_url: string | null; whatsapp: string | null; hours: string | null; about: string | null;
-  chatora_key: string | null; chatora_on: number;
+  chatora_key: string | null; chatora_on: number; geo_lat: number | null; geo_lon: number | null;
 }): Brand => ({
   name: p.name,
   slug: p.slug,
@@ -223,6 +226,8 @@ const brandOf = (p: {
   whatsapp: p.whatsapp ?? "",
   hours: p.hours ?? "",
   about: p.about ?? "",
+  lat: p.geo_lat,
+  lon: p.geo_lon,
   chatOn: p.chatora_on === 1 && !!p.chatora_key,
   chatEmbed: p.chatora_key,
 });
@@ -275,6 +280,22 @@ async function showroomLogo({ env, params }: Ctx): Promise<Response> {
 }
 
 const BRAND_MAX_LOGO = 400 * 1024;
+
+/** Address to coordinates, once per address, with Nominatim's usage rules. */
+async function geocode(env: Env, address: string): Promise<{ lat: number; lon: number } | null> {
+  const doFetch = env.GEOCODE_FETCH ?? fetch;
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`;
+    const res = await doFetch(url, { headers: { "user-agent": "VeyeraDealerPlatform/1.0 (dealer showroom map)" } });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ lat?: string; lon?: string }>;
+    const lat = Number(rows[0]?.lat);
+    const lon = Number(rows[0]?.lon);
+    return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
+  } catch {
+    return null;
+  }
+}
 const clean = (value: string | undefined): string | null => {
   const trimmed = (value ?? "").trim();
   return trimmed ? trimmed.slice(0, 600) : null;
@@ -373,14 +394,22 @@ async function brandSubmit({ req, env }: Ctx): Promise<Response> {
   if (mapUrl && !/^https?:\/\//i.test(mapUrl)) return back("لينك الخريطة لازم يبدأ بـ http");
   const whatsapp = (form.whatsapp ?? "").trim();
   if (whatsapp && !/^[+\d][\d\s-]{5,19}$/.test(whatsapp)) return back("رقم الواتساب مش صحيح");
+  const address = clean(form.address);
   await updateBrand(env.DB, dealer.id, {
     brand_color: color || null,
-    address: clean(form.address),
+    address,
     map_url: mapUrl || null,
     whatsapp: whatsapp || null,
     hours: clean(form.hours),
     about: clean(form.about),
   });
+  const profile = await profileById(env.DB, dealer.id);
+  if (address && (!profile?.geo_lat || profile.geo_query !== address)) {
+    const point = await geocode(env, address);
+    await setGeo(env.DB, dealer.id, point?.lat ?? null, point?.lon ?? null, point ? address : null);
+  } else if (!address) {
+    await setGeo(env.DB, dealer.id, null, null, null);
+  }
   return REDIRECT(`/brand?ok=${encodeURIComponent("هوية المعرض اتحفظت")}`);
 }
 

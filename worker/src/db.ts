@@ -29,10 +29,13 @@ export type DealerProfile = Dealer & {
   about: string | null;
   chatora_key: string | null;
   chatora_on: number;
+  geo_lat: number | null;
+  geo_lon: number | null;
+  geo_query: string | null;
 };
 
 const PROFILE_COLUMNS =
-  "id, email, name, slug, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on";
+  "id, email, name, slug, brand_color, logo_type, address, map_url, whatsapp, hours, about, chatora_key, chatora_on, geo_lat, geo_lon, geo_query";
 
 export async function profileById(db: D1Database, id: string): Promise<DealerProfile | null> {
   return (await db.prepare(`SELECT ${PROFILE_COLUMNS} FROM dealers WHERE id = ?`).bind(id).first<DealerProfile>()) ?? null;
@@ -111,6 +114,10 @@ export async function countNewLeads(db: D1Database, dealerId: string): Promise<n
 
 export async function markLeadsSeen(db: D1Database, dealerId: string): Promise<void> {
   await db.prepare("UPDATE dealer_leads SET seen_at = ? WHERE dealer_id = ? AND seen_at IS NULL").bind(new Date().toISOString(), dealerId).run();
+}
+
+export async function setGeo(db: D1Database, dealerId: string, lat: number | null, lon: number | null, query: string | null): Promise<void> {
+  await db.prepare("UPDATE dealers SET geo_lat = ?, geo_lon = ?, geo_query = ? WHERE id = ?").bind(lat, lon, query, dealerId).run();
 }
 
 export async function setChatora(db: D1Database, dealerId: string, key: string | null, on: boolean): Promise<void> {
