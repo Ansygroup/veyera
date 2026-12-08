@@ -1764,15 +1764,15 @@ button { cursor: pointer; }
 .dealer-photo-add input { display: none; }
 .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 22px; }
 .dcard { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--glass); }
-.dcard-art { display: block; position: relative; aspect-ratio: 16 / 10; background: rgba(255,255,255,0.04); }
-.dcard-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dcard-art { display: block; position: relative; aspect-ratio: 3 / 2; background: #14181b; overflow: hidden; }
+.dcard-art img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dcard-art .badge { position: absolute; top: 10px; left: 10px; }
 .dcard-body { padding: 13px 14px 16px; }
 .dcard-body h3 { font-size: 15.5px; font-weight: 600; letter-spacing: -0.02em; }
 .dcard-price { font-family: var(--mono, monospace); font-size: 14px; color: var(--lime); margin: 4px 0 3px; }
 .showroom-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
 .showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; }
-.dealer-hero { width: 100%; border-radius: var(--radius); display: block; object-fit: cover; max-height: 520px; }
+.dealer-hero { width: 100%; border-radius: var(--radius); display: block; object-fit: contain; background: #14181b; max-height: 520px; }
 .dealer-thumbs { display: flex; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
 .dealer-thumbs button { width: 88px; height: 62px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: none; cursor: pointer; }
 .dealer-thumbs button.on { outline: 2px solid var(--lime); }
