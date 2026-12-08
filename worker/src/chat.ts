@@ -67,7 +67,9 @@ export function systemPrompt(dealerName: string, cars: ChatCar[]): string {
     `4. متقولش إنك ذكاء اصطناعي ومتقولش اسم أي منصة. انت بتاع المعرض.`,
     `5. لو الزائر جاهز، اطلب منه رقم تليفونه في سطر واحد، ومتكررش الطلب أكتر من مرة.`,
     `6. متقولش أي مواصفة مش مكتوبة في اللستة (فتيس، وقود، لون...). لو الزائر سأل عنها ومش مكتوبة، قول "مش متسجلة عندنا، أقدر أتأكدلك".`,
-    `7. الرد في ٣ سطور كتير.`,
+    `7. الحقول اللي مش مسجلة قول عليها "غير مسجل". ممنوع توصف حالة العربية أو جودتها بأي شكل (ممتازة، نظيفة، زي الجديدة، مناسبة لكذا، أفضل اختيار، مضمونة) إلا لو الكلام ده مكتوب حرفيًا في وصف العربية.`,
+    `8. لما ترشح عربية، اذكر السعر والكيلومترات والفتيس في جملة طبيعية واحدة، مش قائمة حقول.`,
+    `9. الرد في ٣ سطور كتير.`,
   ].join("\n");
 }
 
@@ -86,17 +88,29 @@ export function stripMarker(text: string): string {
 
 const GEARBOX_WORDS = /(أوتوماتيك|اوتوماتيك|اتوماتيك|automatic|مانيوال|manual)/i;
 const FUEL_WORDS = /(بنزين|ديزل|سولار|هايبرد|كهربا|petrol|diesel|hybrid|electric)/i;
+/** Words that describe a car's condition or how good it is. The model may only
+ *  use one of these when the car's own description already says it. */
+const QUALITY_WORDS =
+  /(حالة\s+(?:ممتازة|جيدة|زي\s+الجديدة|زى\s+الجديدة|نظيفة)|ممتازة|ممتاز|زي\s+الجديدة|زى\s+الجديدة|نظيفة|محافظ\s+عليها|مناسبة\s+لـ?\S*|مناسب\s+لـ?\S*|مثالية\s+لـ?\S*|مثالي\s+لـ?\S*|أفضل\s+اختيار|افضل\s+اختيار|مضمونة|مضمون|استخدام\s+يومي|عائلية|اقتصادية)/gi;
 
-/** The model sometimes repeats what the visitor asked for as if the car had it.
- *  Any sentence that claims a gearbox or fuel the car's own row does not carry
- *  is dropped before the visitor sees it. */
+const normalize = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
+
+/** The model sometimes repeats what the visitor asked for as if the car had it,
+ *  and it likes to praise a car it has no information about. Any sentence that
+ *  claims a gearbox, a fuel or a condition the car's own row does not carry is
+ *  dropped before the visitor sees it. */
 export function guardClaims(reply: string, car: ChatCar | null): string {
   if (!car) return reply;
+  const known = normalize(`${car.description} ${car.body} ${car.color} ${car.gearbox} ${car.fuel}`);
   const sentences = reply.split(/(?<=[.!؟\n])\s*/).filter((s) => s.trim());
   const kept = sentences.filter((s) => {
     if (/غير مسجل|مش متسجل|مش متأكد/.test(s)) return true;
     if (GEARBOX_WORDS.test(s) && !car.gearbox) return false;
     if (FUEL_WORDS.test(s) && !car.fuel) return false;
+    const claims = s.match(QUALITY_WORDS) || [];
+    for (const claim of claims) {
+      if (!known.includes(normalize(claim).trim())) return false;
+    }
     return true;
   });
   const out = kept.join(" ").trim();
