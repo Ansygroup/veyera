@@ -121,7 +121,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:1
 dt{color:var(--muted)}
 dd{margin:0}
 .map{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;line-height:0}
-.map iframe{width:100%;height:280px;border:0}
+.mapcard{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .flash{background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:12px;padding:12px 14px;margin:16px 0}
 .chat-fab{position:fixed;inset-inline-start:18px;bottom:18px;z-index:50;background:var(--accent);color:var(--accent-ink);
   border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -274,17 +274,18 @@ export function contactPage(brand: Brand): string {
     : brand.address
       ? `<a class="btn ghost" href="https://maps.google.com/maps?q=${encodeURIComponent(brand.address)}" target="_blank" rel="noopener">افتح الموقع على الخريطة</a>`
       : "";
-  const map =
+  const mapCard =
     brand.address || brand.mapUrl
-      ? `<div class="map"><iframe title="خريطة المعرض" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(brand.address || "")}&output=embed"></iframe></div>`
+      ? `<div class="mapcard"><p class="muted" style="margin:0 0 4px">موقع المعرض</p>
+          <p dir="auto" style="margin:0">${esc(brand.address || brand.mapUrl)}</p>
+          ${mapLink}</div>`
       : "";
   const body = `<h1>اتصل بـ${esc(brand.name)}</h1>
     ${brand.address ? `<p class="muted" dir="auto">${esc(brand.address)}</p>` : ""}
     ${brand.hours ? `<p class="muted" dir="auto">${esc(brand.hours)}</p>` : ""}
     ${wa ? `<p class="muted" dir="ltr">+${wa}</p>` : ""}
     ${whatsappButton(brand, `مرحبا ${brand.name}، عايز أستفسر عن عربية`)}
-    ${mapLink ? `<div>${mapLink}</div>` : ""}
-    ${map}`;
+    ${mapCard}`;
   return shell(brand, "contact", `اتصل بـ${brand.name}`, body);
 }
 
