@@ -40,9 +40,9 @@ const emptyDraft = (): Draft => ({
   year: new Date().getFullYear(),
   price: 0,
   mileage: 0,
-  fuel: "Petrol",
-  gearbox: "Automatic",
-  body: "Sedan",
+  fuel: "",
+  gearbox: "",
+  body: "",
   color: "",
   description: "",
   status: "available",
@@ -711,6 +711,7 @@ export default function DealerDashboard() {
             <label className="field">
               <span>{t("Fuel", "الوقود")}</span>
               <select value={draft.fuel} onChange={(e) => setDraft({ ...draft, fuel: e.target.value })}>
+                <option value="">{t("Not set", "مش محدد")}</option>
                 {FUELS.map((f) => (
                   <option key={f} value={f}>
                     {f}
@@ -721,6 +722,7 @@ export default function DealerDashboard() {
             <label className="field">
               <span>{t("Gearbox", "الفتيس")}</span>
               <select value={draft.gearbox} onChange={(e) => setDraft({ ...draft, gearbox: e.target.value })}>
+                <option value="">{t("Not set", "مش محدد")}</option>
                 {GEARBOXES.map((g) => (
                   <option key={g} value={g}>
                     {g}
@@ -731,6 +733,7 @@ export default function DealerDashboard() {
             <label className="field">
               <span>{t("Body", "الشكل")}</span>
               <select value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })}>
+                <option value="">{t("Not set", "مش محدد")}</option>
                 {BODIES.map((b) => (
                   <option key={b} value={b}>
                     {b}

@@ -442,6 +442,18 @@ export async function deleteCar(db: D1Database, dealerId: string, carId: string)
   return Boolean(res.meta && Number(res.meta.changes) > 0);
 }
 
+/** Remove a dealer and everything that hangs off them. No foreign keys, so each
+ *  table is cleared by hand and in order: photos, cars, leads, sessions, dealer. */
+export async function deleteDealerAccount(db: D1Database, dealerId: string): Promise<void> {
+  await db.batch([
+    db.prepare("DELETE FROM car_photos WHERE dealer_id = ?").bind(dealerId),
+    db.prepare("DELETE FROM cars WHERE dealer_id = ?").bind(dealerId),
+    db.prepare("DELETE FROM dealer_leads WHERE dealer_id = ?").bind(dealerId),
+    db.prepare("DELETE FROM sessions WHERE dealer_id = ?").bind(dealerId),
+    db.prepare("DELETE FROM dealers WHERE id = ?").bind(dealerId),
+  ]);
+}
+
 export async function countPhotos(db: D1Database, carId: string): Promise<number> {
   const row = await db.prepare("SELECT count(*) AS n FROM car_photos WHERE car_id = ?").bind(carId).first<{ n: number }>();
   return row ? Number(row.n) : 0;

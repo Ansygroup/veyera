@@ -1907,6 +1907,19 @@ button { cursor: pointer; }
 .showroom-info .showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
 .showroom .dgrid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 @media (max-width: 720px) { .showroom .dgrid { grid-template-columns: 1fr; } }
+/* one or two cars should not stretch into a wall-sized card */
+.showroom .dcard { max-width: 440px; }
+
+/* the showroom's own small footer: the dealer's details, never the platform's */
+.showroom-foot {
+  margin-top: 38px; padding-top: 22px; border-top: 1px solid var(--line);
+  display: grid; gap: 5px; font-size: 13px; color: var(--muted);
+}
+.showroom-foot p { margin: 0; }
+.showroom-foot-name { color: var(--text); font-size: 14.5px; font-weight: 600; }
+.showroom-foot a { color: var(--text); }
+.showroom-foot a:hover { color: var(--accent); }
+.showroom-foot-year { font-size: 12px; color: var(--muted); }
 
 .dealer-logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dealer-logo-thumb { width: 42px; height: 42px; border-radius: 12px; object-fit: contain; background: var(--glass-2); flex: none; }

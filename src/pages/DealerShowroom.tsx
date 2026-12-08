@@ -169,6 +169,25 @@ export default function DealerShowroom() {
           ))}
         </div>
       )}
+
+      <footer className="showroom-foot">
+        <p className="showroom-foot-name">{dealer.name}</p>
+        {dealer.address ? <p dir="auto">{dealer.address}</p> : null}
+        {dealer.phone ? (
+          <p>
+            <a href={`tel:${dealer.phone.replace(/\s+/g, "")}`}>
+              <bdi>{dealer.phone}</bdi>
+            </a>
+          </p>
+        ) : wa ? (
+          <p>
+            <a href={wa} target="_blank" rel="noreferrer">
+              {t("WhatsApp", "واتساب")}
+            </a>
+          </p>
+        ) : null}
+        <p className="showroom-foot-year">{new Date().getFullYear()}</p>
+      </footer>
     </div>
   );
 }

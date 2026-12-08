@@ -40,6 +40,7 @@ import {
   setLogo,
   sessionDealer,
   storedPassword,
+  deleteDealerAccount,
   updateBrand,
   updateCar,
   type CarRow,
@@ -209,6 +210,20 @@ async function me({ req, env }: Ctx): Promise<Response> {
   const profile = await currentProfile(req, env);
   if (!profile) return unauthorized();
   return json({ dealer: dealerJson(profile) });
+}
+
+/** A dealer closing their own account. The password is asked for again because
+ *  this takes the showroom, its cars, its photos and its leads with it. */
+async function deleteAccount({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return unauthorized();
+  const body = await readJson(req);
+  const pass = readPassword(body);
+  const row = await findDealerByEmail(env.DB, dealer.email);
+  const ok = row ? await verifyPassword(pass, storedPassword(row)) : false;
+  if (!row || !ok) return json({ error: "bad_login", message: "الباسورد غلط" }, 401);
+  await deleteDealerAccount(env.DB, dealer.id);
+  return json({ ok: true }, 200, { "set-cookie": clearCookie(SESSION_COOKIE, secure(env)) });
 }
 
 // ---------------------------------------------------------------- cars
@@ -466,6 +481,7 @@ const ROUTES: [string, string, (ctx: Ctx) => Promise<Response>][] = [
   ["GET", "/api/public/cars/:id", publicCar],
   ["POST", "/api/public/leads", publicLead],
   ["GET", "/media/:photoId", servePhoto],
+  ["DELETE", "/api/dealer/account", deleteAccount],
   ["GET", "/api/health", health],
 ];
 
