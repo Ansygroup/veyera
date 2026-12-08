@@ -180,6 +180,7 @@ export type CarRow = {
   gearbox: string;
   body: string;
   color: string;
+  car_condition: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -198,6 +199,7 @@ export type CarInput = {
   gearbox: string;
   body: string;
   color: string;
+  car_condition: string;
 };
 
 export type PhotoRow = {
@@ -213,7 +215,19 @@ export type PhotoRow = {
 export const MAX_PHOTOS_PER_CAR = 6;
 export const MAX_PHOTO_BYTES = 900_000;
 export const CAR_COLUMNS =
-  "id, dealer_id, title, price, year, make, model, mileage, notes, status, description, fuel, gearbox, body, color, created_at, updated_at";
+  "id, dealer_id, title, price, year, make, model, mileage, notes, status, description, fuel, gearbox, body, color, car_condition, created_at, updated_at";
+
+/** The live cars table predates this column; it is added once, on first use. */
+const conditionColumnReady = new WeakSet<D1Database>();
+export async function ensureConditionColumn(db: D1Database): Promise<void> {
+  if (conditionColumnReady.has(db)) return;
+  try {
+    await db.prepare("ALTER TABLE cars ADD COLUMN car_condition TEXT").run();
+  } catch {
+    // already there
+  }
+  conditionColumnReady.add(db);
+}
 
 export class Conflict extends Error {}
 
@@ -378,13 +392,14 @@ export async function createCar(db: D1Database, dealerId: string, input: CarInpu
     gearbox: input.gearbox ?? "",
     body: input.body ?? "",
     color: input.color ?? "",
+    car_condition: input.car_condition ?? "",
     status: input.status || "available",
     created_at: now,
     updated_at: now,
   };
   await db
     .prepare(
-      "INSERT INTO cars (id, dealer_id, title, price, year, make, model, mileage, notes, status, description, fuel, gearbox, body, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO cars (id, dealer_id, title, price, year, make, model, mileage, notes, status, description, fuel, gearbox, body, color, car_condition, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       row.id,
@@ -402,6 +417,7 @@ export async function createCar(db: D1Database, dealerId: string, input: CarInpu
       row.gearbox ?? "",
       row.body ?? "",
       row.color ?? "",
+      row.car_condition ?? "",
       row.created_at,
       row.updated_at,
     )
@@ -422,7 +438,7 @@ export async function updateCar(
   next.title = carTitle(next);
   await db
     .prepare(
-      "UPDATE cars SET title = ?, price = ?, year = ?, make = ?, model = ?, mileage = ?, notes = ?, status = ?, description = ?, fuel = ?, gearbox = ?, body = ?, color = ?, updated_at = ? WHERE id = ? AND dealer_id = ?",
+      "UPDATE cars SET title = ?, price = ?, year = ?, make = ?, model = ?, mileage = ?, notes = ?, status = ?, description = ?, fuel = ?, gearbox = ?, body = ?, color = ?, car_condition = ?, updated_at = ? WHERE id = ? AND dealer_id = ?",
     )
     .bind(
       next.title,
@@ -438,6 +454,7 @@ export async function updateCar(
       next.gearbox ?? "",
       next.body ?? "",
       next.color ?? "",
+      next.car_condition ?? "",
       new Date().toISOString(),
       carId,
       dealerId,

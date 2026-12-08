@@ -10,11 +10,14 @@ import {
   type CarStatus,
   type BrandDraft,
 } from "../lib/dealerApi";
-import { useI18n } from "../lib/i18n";
+import { bodyName, fuelName, gearboxName, useI18n } from "../lib/i18n";
 import { parseInventory } from "../lib/csvImport";
 import { waLink, type DealerLead } from "../lib/dealerApi";
 import { clearDealerSession, markDealerSignedIn } from "../lib/dealerSession";
 import { statusLabel } from "../lib/carStatus";
+import { carConditionLabel } from "../lib/carCondition";
+
+const CONDITIONS = ["new", "used_excellent", "needs_work"] as const;
 
 const FUELS = ["Petrol", "Diesel", "Hybrid", "Electric", "LPG"];
 const GEARBOXES = ["Automatic", "Manual", "CVT", "Dual-clutch"];
@@ -30,6 +33,7 @@ type Draft = {
   gearbox: string;
   body: string;
   color: string;
+  car_condition: string;
   description: string;
   status: CarStatus;
 };
@@ -44,6 +48,7 @@ const emptyDraft = (): Draft => ({
   gearbox: "",
   body: "",
   color: "",
+  car_condition: "",
   description: "",
   status: "available",
 });
@@ -54,10 +59,11 @@ const fromCar = (car: DealerCar): Draft => ({
   year: car.year,
   price: car.price,
   mileage: car.mileage,
-  fuel: car.fuel || "Petrol",
-  gearbox: car.gearbox || "Automatic",
-  body: car.body || "Sedan",
+  fuel: car.fuel || "",
+  gearbox: car.gearbox || "",
+  body: car.body || "",
   color: car.color,
+  car_condition: car.car_condition || "",
   description: car.description,
   status: car.status,
 });
@@ -715,7 +721,7 @@ export default function DealerDashboard() {
               />
             </label>
             <label className="field">
-              <span>{t("Status", "الحالة")}</span>
+              <span>{t("Availability", "التوفر")}</span>
               <select
                 value={draft.status}
                 onChange={(e) => setDraft({ ...draft, status: e.target.value as CarStatus })}
@@ -734,7 +740,7 @@ export default function DealerDashboard() {
                 <option value="">{t("Not set", "مش محدد")}</option>
                 {FUELS.map((f) => (
                   <option key={f} value={f}>
-                    {f}
+                    {fuelName(f, lang)}
                   </option>
                 ))}
               </select>
@@ -745,7 +751,7 @@ export default function DealerDashboard() {
                 <option value="">{t("Not set", "مش محدد")}</option>
                 {GEARBOXES.map((g) => (
                   <option key={g} value={g}>
-                    {g}
+                    {gearboxName(g, lang)}
                   </option>
                 ))}
               </select>
@@ -756,7 +762,21 @@ export default function DealerDashboard() {
                 <option value="">{t("Not set", "مش محدد")}</option>
                 {BODIES.map((b) => (
                   <option key={b} value={b}>
-                    {b}
+                    {bodyName(b, lang)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>{t("Condition", "الحالة")}</span>
+              <select
+                value={draft.car_condition}
+                onChange={(e) => setDraft({ ...draft, car_condition: e.target.value })}
+              >
+                <option value="">{t("Not set", "مش محدد")}</option>
+                {CONDITIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {carConditionLabel(c, lang)}
                   </option>
                 ))}
               </select>

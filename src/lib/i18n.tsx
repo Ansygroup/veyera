@@ -71,12 +71,21 @@ const FUEL_AR: Record<string, string> = {
   Diesel: "ديزل",
 };
 
+const GEARBOX_AR: Record<string, string> = {
+  Automatic: "أوتوماتيك",
+  Manual: "مانيوال",
+  CVT: "CVT",
+  "Dual-clutch": "دبل كلتش",
+};
+
 const CONDITION_AR: Record<string, string> = { New: "جديدة", Used: "مستعملة" };
 
 export const bodyName = (value: string, lang: Lang) =>
   lang === "ar" ? (BODY_AR[value] ?? value) : value;
 export const fuelName = (value: string, lang: Lang) =>
   lang === "ar" ? (FUEL_AR[value] ?? value) : value;
+export const gearboxName = (value: string, lang: Lang) =>
+  lang === "ar" ? (GEARBOX_AR[value] ?? value) : value;
 export const conditionName = (value: string, lang: Lang) =>
   lang === "ar" ? (CONDITION_AR[value] ?? value) : value;
 

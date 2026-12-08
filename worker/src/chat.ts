@@ -24,8 +24,42 @@ export type ChatCar = {
   gearbox: string;
   body: string;
   color: string;
+  car_condition: string;
   description: string;
 };
+
+const CONDITION_LABEL_AR: Record<string, string> = {
+  new: "جديدة",
+  used_excellent: "مستعملة بحالة ممتازة",
+  needs_work: "تحتاج شغل",
+};
+const conditionLabel = (v: string) => CONDITION_LABEL_AR[v] || "";
+
+/** The reply is Egyptian Arabic, so the spec values are named in Arabic too. */
+const FUEL_AR: Record<string, string> = {
+  Petrol: "بنزين",
+  Diesel: "ديزل",
+  Hybrid: "هايبرد",
+  Electric: "كهربا",
+  LPG: "غاز",
+};
+const GEAR_AR: Record<string, string> = {
+  Automatic: "أوتوماتيك",
+  Manual: "مانيوال",
+  CVT: "CVT",
+  "Dual-clutch": "دبل كلتش",
+};
+const BODY_AR: Record<string, string> = {
+  Sedan: "سيدان",
+  SUV: "SUV",
+  Hatchback: "هاتشباك",
+  Coupe: "كوبيه",
+  Pickup: "بيك أب",
+  Estate: "ستيشن",
+  Convertible: "مكشوفة",
+  Van: "فان",
+};
+const ar = (map: Record<string, string>, v: string) => (v ? map[v] || v : "");
 
 export function readTurns(raw: unknown): ChatTurn[] {
   if (!Array.isArray(raw)) return [];
@@ -48,9 +82,10 @@ export function systemPrompt(dealerName: string, cars: ChatCar[]): string {
     .map(
       (c) =>
         `- id:${c.id} | ${c.title} | السعر: ${c.price} جنيه | ${c.mileage} كم` +
-        ` | وقود: ${c.fuel || "غير مسجل"}` +
-        ` | فتيس: ${c.gearbox || "غير مسجل"}` +
-        (c.body ? ` | شكل: ${c.body}` : "") +
+        ` | وقود: ${ar(FUEL_AR, c.fuel) || "غير مسجل"}` +
+        ` | فتيس: ${ar(GEAR_AR, c.gearbox) || "غير مسجل"}` +
+        ` | حالة: ${conditionLabel(c.car_condition) || "غير مسجل"}` +
+        (c.body ? ` | شكل: ${ar(BODY_AR, c.body)}` : "") +
         (c.color ? ` | لون: ${c.color}` : "") +
         (c.description ? ` | ${c.description}` : ""),
     )
@@ -67,7 +102,7 @@ export function systemPrompt(dealerName: string, cars: ChatCar[]): string {
     `4. متقولش إنك ذكاء اصطناعي ومتقولش اسم أي منصة. انت بتاع المعرض.`,
     `5. لو الزائر جاهز، اطلب منه رقم تليفونه في سطر واحد، ومتكررش الطلب أكتر من مرة.`,
     `6. متقولش أي مواصفة مش مكتوبة في اللستة (فتيس، وقود، لون...). لو الزائر سأل عنها ومش مكتوبة، قول "مش متسجلة عندنا، أقدر أتأكدلك".`,
-    `7. الحقول اللي مش مسجلة قول عليها "غير مسجل". ممنوع توصف حالة العربية أو جودتها بأي شكل (ممتازة، نظيفة، زي الجديدة، مناسبة لكذا، أفضل اختيار، مضمونة) إلا لو الكلام ده مكتوب حرفيًا في وصف العربية.`,
+    `7. الحقول اللي مش مسجلة قول عليها "غير مسجل". حالة العربية تتقال بس من خانة "حالة" في اللستة أو من وصف العربية نفسه. ممنوع أي كلام تاني عن الجودة أو الحالة (ممتازة، نظيفة، زي الجديدة، محافظ عليها، مناسبة لكذا، مثالية لـ، أفضل اختيار، مضمونة، استخدام يومي) لو مش مكتوب حرفيًا في الوصف أو في خانة الحالة.`,
     `8. لما ترشح عربية، اذكر السعر والكيلومترات والفتيس في جملة طبيعية واحدة، مش قائمة حقول.`,
     `9. الرد في ٣ سطور كتير.`,
   ].join("\n");
@@ -101,7 +136,9 @@ const normalize = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace
  *  dropped before the visitor sees it. */
 export function guardClaims(reply: string, car: ChatCar | null): string {
   if (!car) return reply;
-  const known = normalize(`${car.description} ${car.body} ${car.color} ${car.gearbox} ${car.fuel}`);
+  const known = normalize(
+    `${car.description} ${car.body} ${car.color} ${car.gearbox} ${car.fuel} ${conditionLabel(car.car_condition)}`,
+  );
   const sentences = reply.split(/(?<=[.!؟\n])\s*/).filter((s) => s.trim());
   const kept = sentences.filter((s) => {
     if (/غير مسجل|مش متسجل|مش متأكد/.test(s)) return true;

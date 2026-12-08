@@ -73,6 +73,7 @@ export type CarPatch = Partial<{
   gearbox: string;
   body: string;
   color: string;
+  car_condition: string;
 }>;
 
 /** Optional text: missing or null becomes null, so a blank field clears the column. */
@@ -135,6 +136,7 @@ export function carFields(body: Record<string, unknown>, mode: "create" | "patch
   if (required || has("description")) out.description = optionalText(body, "description", 2000);
   if (required || has("fuel")) out.fuel = optionalText(body, "fuel", 40);
   if (required || has("gearbox")) out.gearbox = optionalText(body, "gearbox", 40);
+  if (required || has("car_condition")) out.car_condition = optionalText(body, "car_condition", 40);
   if (required || has("body")) out.body = optionalText(body, "body", 40);
   if (required || has("color")) out.color = optionalText(body, "color", 40);
   if (required || has("status")) {

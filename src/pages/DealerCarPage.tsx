@@ -9,8 +9,9 @@ import {
   type Dealer,
   type DealerCar,
 } from "../lib/dealerApi";
-import { useI18n } from "../lib/i18n";
+import { fuelName, gearboxName, useI18n } from "../lib/i18n";
 import { statusLabel } from "../lib/carStatus";
+import { carConditionLabel } from "../lib/carCondition";
 
 export default function DealerCarPage() {
   const { id, slug } = useParams();
@@ -106,8 +107,9 @@ export default function DealerCarPage() {
           <h1 className="display-sm">{title}</h1>
           <p className="detail-meta">
             <bdi>{fmtPrice(car.price, dealer.currency)}</bdi> · <bdi>{fmtKm(car.mileage)}</bdi>
-            {car.fuel ? ` · ${car.fuel}` : ""}
-            {car.gearbox ? ` · ${car.gearbox}` : ""}
+            {car.fuel ? ` · ${fuelName(car.fuel, lang)}` : ""}
+            {car.gearbox ? ` · ${gearboxName(car.gearbox, lang)}` : ""}
+            {car.car_condition ? ` · ${carConditionLabel(car.car_condition, lang)}` : ""}
             {car.color ? ` · ${car.color}` : ""}
           </p>
         </div>
@@ -234,12 +236,13 @@ export default function DealerCarPage() {
               {[
                 [t("Year", "السنة"), car.year ? `${car.year}` : ""],
                 [t("Mileage", "المسافة"), car.mileage ? fmtKm(car.mileage) : ""],
-                [t("Fuel", "الوقود"), car.fuel],
-                [t("Gearbox", "الفتيس"), car.gearbox],
+                [t("Fuel", "الوقود"), car.fuel ? fuelName(car.fuel, lang) : ""],
+                [t("Gearbox", "الفتيس"), car.gearbox ? gearboxName(car.gearbox, lang) : ""],
                 [t("Body", "الشكل"), car.body],
                 [t("Colour", "اللون"), car.color],
+                [t("Condition", "الحالة"), carConditionLabel(car.car_condition || "", lang)],
                 [t("Price", "السعر"), car.price ? fmtPrice(car.price, dealer.currency) : ""],
-                [t("Status", "الحالة"), statusLabel(car.status, lang)],
+                [t("Availability", "التوفر"), statusLabel(car.status, lang)],
               ]
                 .filter(([, value]) => value && value.trim() && value !== "—")
                 .map(([k, v]) => (

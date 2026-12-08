@@ -8,8 +8,9 @@ import {
   type Dealer,
   type DealerCar,
 } from "../lib/dealerApi";
-import { useI18n } from "../lib/i18n";
+import { fuelName, gearboxName, useI18n } from "../lib/i18n";
 import { statusLabel } from "../lib/carStatus";
+import { carConditionLabel } from "../lib/carCondition";
 import ShowroomChat from "../components/ShowroomChat";
 
 export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currency: string; slug: string }) {
@@ -36,8 +37,9 @@ export function DealerCarCard({ car, currency, slug }: { car: DealerCar; currenc
         </p>
         <p className="muted small">
           <bdi>{fmtKm(car.mileage)}</bdi>
-          {car.fuel ? ` · ${car.fuel}` : ""}
-          {car.gearbox ? ` · ${car.gearbox}` : ""}
+          {car.fuel ? ` · ${fuelName(car.fuel, lang)}` : ""}
+          {car.gearbox ? ` · ${gearboxName(car.gearbox, lang)}` : ""}
+          {car.car_condition ? ` · ${carConditionLabel(car.car_condition, lang)}` : ""}
         </p>
       </div>
     </article>

@@ -25,6 +25,7 @@ export interface DealerCar {
   gearbox: string;
   body: string;
   color: string;
+  car_condition?: string;
   description: string;
   status: CarStatus;
   created_at: string;

@@ -20,6 +20,7 @@ import {
   clearLogo,
   countPhotos,
   createCar,
+  ensureConditionColumn,
   createDealer,
   createSession,
   deleteCar,
@@ -118,6 +119,7 @@ function carJson(car: CarRow, photoIds: string[] = []) {
     gearbox: car.gearbox ?? "",
     body: car.body ?? "",
     color: car.color ?? "",
+    car_condition: car.car_condition ?? "",
     description: car.description || car.notes || "",
     status: ["available", "reserved", "sold"].includes(car.status) ? car.status : "available",
     created_at: car.created_at,
@@ -476,6 +478,7 @@ async function publicChat({ req, env }: Ctx): Promise<Response> {
     gearbox: c.gearbox ?? "",
     body: c.body ?? "",
     color: c.color ?? "",
+    car_condition: c.car_condition ?? "",
     description: (c.description ?? "").slice(0, 240),
   }));
 
@@ -588,6 +591,9 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     let pathMatched = false;
     try {
+      if (path.startsWith("/api/")) {
+        await ensureConditionColumn(env.DB);
+      }
       for (const [method, pattern, handler] of ROUTES) {
         const params = matchRoute(pattern, path);
         if (!params) continue;
