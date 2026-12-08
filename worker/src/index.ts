@@ -18,8 +18,11 @@ import {
   deletePhoto,
   deleteSession,
   findDealerByEmail,
+  findDealerBySlug,
   getCar,
   getPhoto,
+  listPublishedCars,
+  photoIdsByCar,
   listCars,
   listPhotos,
   sessionDealer,
@@ -28,6 +31,7 @@ import {
   type Dealer,
 } from "./db";
 import { carFields, dealerName, email as readEmail, password as readPassword, photoContentType } from "./validate";
+import { showroomHtml, type PageCar } from "./page";
 
 export interface Env {
   DB: D1Database;
@@ -154,6 +158,48 @@ async function servePhoto({ env, params }: Ctx): Promise<Response> {
   });
 }
 
+/** Shapes one dealer's published cars for the public page and the public API. */
+async function publicCars(env: Env, dealerId: string): Promise<PageCar[]> {
+  const [cars, photos] = await Promise.all([listPublishedCars(env.DB, dealerId), photoIdsByCar(env.DB, dealerId)]);
+  return cars.map((car) => ({
+    id: car.id,
+    title: car.title,
+    price: car.price,
+    year: car.year,
+    make: car.make,
+    model: car.model,
+    mileage: car.mileage,
+    notes: car.notes,
+    photos: (photos.get(car.id) ?? []).map((id) => `/media/${id}`),
+  }));
+}
+
+async function publicDealer({ env, params }: Ctx): Promise<Response> {
+  const dealer = await findDealerBySlug(env.DB, params.slug);
+  if (!dealer) return json({ error: "dealer not found" }, 404);
+  return json({ dealer: { name: dealer.name, slug: dealer.slug }, cars: await publicCars(env, dealer.id) });
+}
+
+const HTML = { "content-type": "text/html; charset=utf-8" };
+
+function notFoundPage(): string {
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة مش موجودة</title>
+<style>:root{--bg:#0d0f10;--text:#f1f3f4;--muted:#9aa0a6}body{margin:0;background:var(--bg);color:var(--text);
+font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+p{color:var(--muted)}</style></head><body><div><h1>الصفحة مش موجودة</h1><p>مفيش معرض بالاسم ده.</p></div></body></html>`;
+}
+
+/** The dealer's public showroom page: /d/<slug>. */
+async function showroom({ env, params }: Ctx): Promise<Response> {
+  const dealer = await findDealerBySlug(env.DB, params.slug);
+  if (!dealer) return new Response(notFoundPage(), { status: 404, headers: HTML });
+  const cars = await publicCars(env, dealer.id);
+  return new Response(showroomHtml({ name: dealer.name, slug: dealer.slug }, cars), {
+    headers: { ...HTML, "cache-control": "public, max-age=60" },
+  });
+}
+
 async function health({ env }: Ctx): Promise<Response> {
   // Read-only probe: which of the tables this build needs already exist in D1.
   let tables: string[] = [];
@@ -189,6 +235,8 @@ const routes: Array<[string, string, (ctx: Ctx) => Promise<Response>]> = [
   ["POST", "/api/dealer/cars/:id/photos", uploadPhoto],
   ["DELETE", "/api/dealer/cars/:id/photos/:photoId", deletePhotoRoute],
   ["GET", "/media/:photoId", servePhoto],
+  ["GET", "/api/public/dealer/:slug", publicDealer],
+  ["GET", "/d/:slug", showroom],
 ];
 
 /** Matches one route pattern against the request path, returning its params. */

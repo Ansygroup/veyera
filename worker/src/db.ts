@@ -286,3 +286,33 @@ export async function getPhoto(
     .first<{ bytes: Uint8Array; content_type: string }>();
   return row ?? null;
 }
+
+export async function findDealerBySlug(db: D1Database, slug: string): Promise<Dealer | null> {
+  return (
+    (await db.prepare("SELECT id, email, name, slug FROM dealers WHERE slug = ?").bind(slug).first<Dealer>()) ?? null
+  );
+}
+
+/** Only cars the dealer chose to publish; drafts stay in the dashboard. */
+export async function listPublishedCars(db: D1Database, dealerId: string): Promise<CarRow[]> {
+  const { results } = await db
+    .prepare(`SELECT ${CAR_COLUMNS} FROM cars WHERE dealer_id = ? AND status = 'published' ORDER BY created_at DESC`)
+    .bind(dealerId)
+    .all<CarRow>();
+  return results ?? [];
+}
+
+/** Photo ids per car, in display order, for one dealer. */
+export async function photoIdsByCar(db: D1Database, dealerId: string): Promise<Map<string, string[]>> {
+  const { results } = await db
+    .prepare("SELECT car_id, id FROM car_photos WHERE dealer_id = ? ORDER BY position ASC")
+    .bind(dealerId)
+    .all<{ car_id: string; id: string }>();
+  const map = new Map<string, string[]>();
+  for (const row of results ?? []) {
+    const list = map.get(row.car_id) ?? [];
+    list.push(row.id);
+    map.set(row.car_id, list);
+  }
+  return map;
+}
