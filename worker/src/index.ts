@@ -19,8 +19,14 @@ import {
   deleteOtherSessions,
   deleteSession,
   findDealerByEmail,
+  addLead,
+  countNewLeads,
   findDealerRowById,
+  listLeads,
   logoOf,
+  markLeadsSeen,
+  matchCars,
+  setChatora,
   profileById,
   profileBySlug,
   setLogo,
@@ -40,7 +46,7 @@ import {
 } from "./db";
 import { carFields, dealerName, email as readEmail, password as readPassword, photoContentType } from "./validate";
 import { aboutPage, carPage, carsPage, contactPage, homePage, notFoundPage, type Brand, type PageCar } from "./page";
-import { accountPage, authPage, brandPage, dashboardPage, errorPage, type UiCar } from "./ui";
+import { accountPage, authPage, brandPage, chatPage, dashboardPage, errorPage, leadsPage, type UiCar } from "./ui";
 
 export interface Env {
   DB: D1Database;
@@ -206,6 +212,7 @@ const HTML = { "content-type": "text/html; charset=utf-8" };
 const brandOf = (p: {
   name: string; slug: string; brand_color: string | null; logo_type: string | null;
   address: string | null; map_url: string | null; whatsapp: string | null; hours: string | null; about: string | null;
+  chatora_key: string | null; chatora_on: number;
 }): Brand => ({
   name: p.name,
   slug: p.slug,
@@ -216,16 +223,20 @@ const brandOf = (p: {
   whatsapp: p.whatsapp ?? "",
   hours: p.hours ?? "",
   about: p.about ?? "",
+  chatOn: p.chatora_on === 1 && !!p.chatora_key,
+  chatEmbed: p.chatora_key,
 });
 
 const notFound = () => new Response(notFoundPage(), { status: 404, headers: HTML });
 const publicPage = (html: string) => new Response(html, { headers: { ...HTML, "cache-control": "public, max-age=60" } });
 
 /** The dealer's public site: /d/<slug> and its pages. */
-async function showroom({ env, params }: Ctx): Promise<Response> {
+async function showroom({ env, params, url }: Ctx): Promise<Response> {
   const profile = await profileBySlug(env.DB, params.slug);
   if (!profile) return notFound();
-  return publicPage(homePage(brandOf(profile), await publicCars(env, profile.id)));
+  const brand = brandOf(profile);
+  if (url.searchParams.get("lead") === "1") brand.flash = "وصلنا رقمك، المعرض هيكلمك في أقرب وقت.";
+  return publicPage(homePage(brand, await publicCars(env, profile.id)));
 }
 
 async function showroomCars({ env, params }: Ctx): Promise<Response> {
@@ -268,6 +279,80 @@ const clean = (value: string | undefined): string | null => {
   const trimmed = (value ?? "").trim();
   return trimmed ? trimmed.slice(0, 600) : null;
 };
+
+const phoneOk = (value: string): boolean => /^[+\d][\d\s-]{6,19}$/.test(value.trim());
+
+/** A visitor leaving their number from the showroom chat. */
+async function showroomLead({ req, env, params }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return notFound();
+  const form = await formBody(req);
+  const back = (query: string) => REDIRECT(`/d/${encodeURIComponent(params.slug)}${query}`);
+  const name = (form.name ?? "").trim();
+  const phone = (form.phone ?? "").trim();
+  if (name.length < 2 || name.length > 60) return back("?lead=err-name");
+  if (!phoneOk(phone)) return back("?lead=err-phone");
+  const carText = (form.car ?? "").trim().slice(0, 120) || null;
+  const car = carText ? (await publicCars(env, profile.id)).find((c) => c.title === carText) : undefined;
+  await addLead(env.DB, profile.id, {
+    name,
+    phone,
+    carId: car?.id ?? null,
+    carTitle: car?.title ?? carText,
+    message: null,
+  });
+  const path = (form.path ?? "").trim();
+  const target = path.startsWith("/d/") && !path.includes("//") ? path : `/d/${encodeURIComponent(params.slug)}`;
+  return REDIRECT(`${target}${target.includes("?") ? "&" : "?"}lead=1`);
+}
+
+/** The chat asks this for real stock before it recommends anything. */
+async function showroomMatch({ env, params, url }: Ctx): Promise<Response> {
+  const profile = await profileBySlug(env.DB, params.slug);
+  if (!profile) return json({ error: "dealer not found" }, 404);
+  const raw = Number(url.searchParams.get("budget") ?? "");
+  const budget = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : null;
+  const rows = await matchCars(env.DB, profile.id, budget);
+  const cars = rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    price: row.price,
+    year: row.year,
+    url: `/d/${profile.slug}/cars/${row.id}`,
+  }));
+  return json(
+    { dealer: profile.name, count: cars.length, cars },
+    200,
+    { "access-control-allow-origin": "*", "cache-control": "public, max-age=30" },
+  );
+}
+
+async function leadsView({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const leads = await listLeads(env.DB, dealer.id);
+  await markLeadsSeen(env.DB, dealer.id);
+  return page(leadsPage(dealer, leads));
+}
+
+async function chatView({ req, env, url }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const profile = await profileById(env.DB, dealer.id);
+  if (!profile) return REDIRECT("/login");
+  return page(chatPage(profile, { error: url.searchParams.get("err") ?? undefined, ok: url.searchParams.get("ok") ?? undefined }));
+}
+
+async function chatSubmit({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const form = await formBody(req);
+  const key = (form.chatora_key ?? "").trim().slice(0, 4000) || null;
+  const on = (form.chatora_on ?? "") === "on";
+  if (on && !key) return REDIRECT(`/chat?err=${encodeURIComponent("حط كود الشات الأول قبل ما تشغله")}`);
+  await setChatora(env.DB, dealer.id, key, on && !!key);
+  return REDIRECT(`/chat?ok=${encodeURIComponent(on && key ? "الشات اتشغل" : "الشات متوقف")}`);
+}
 
 async function brandView({ req, env, url }: Ctx): Promise<Response> {
   const dealer = await currentDealer(req, env);
@@ -441,7 +526,15 @@ async function dashboard({ req, env, url }: Ctx): Promise<Response> {
   const dealer = await currentDealer(req, env);
   if (!dealer) return REDIRECT("/login");
   const cars = await dashboardData(env, dealer.id);
-  return page(dashboardPage(dealer, cars, { error: url.searchParams.get("err") ?? undefined, ok: url.searchParams.get("ok") ?? undefined }));
+  const [newLeads, recent] = await Promise.all([countNewLeads(env.DB, dealer.id), listLeads(env.DB, dealer.id, 1)]);
+  return page(
+    dashboardPage(dealer, cars, {
+      error: url.searchParams.get("err") ?? undefined,
+      ok: url.searchParams.get("ok") ?? undefined,
+      newLeads,
+      lastLead: recent[0] ?? null,
+    }),
+  );
 }
 
 async function dashboardCreateCar({ req, env }: Ctx): Promise<Response> {
@@ -552,6 +645,11 @@ const routes: Array<[string, string, (ctx: Ctx) => Promise<Response>]> = [
   ["GET", "/d/:slug/about", showroomAbout],
   ["GET", "/d/:slug/contact", showroomContact],
   ["GET", "/d/:slug/logo", showroomLogo],
+  ["POST", "/d/:slug/lead", showroomLead],
+  ["GET", "/d/:slug/match", showroomMatch],
+  ["GET", "/leads", leadsView],
+  ["GET", "/chat", chatView],
+  ["POST", "/chat", chatSubmit],
   ["GET", "/brand", brandView],
   ["POST", "/brand", brandSubmit],
   ["POST", "/brand/logo", brandLogo],

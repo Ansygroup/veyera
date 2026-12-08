@@ -25,6 +25,9 @@ export type Brand = {
   whatsapp: string;
   hours: string;
   about: string;
+  chatOn: boolean;
+  chatEmbed: string | null;
+  flash?: string;
 };
 
 export type Nav = "home" | "cars" | "about" | "contact";
@@ -119,10 +122,55 @@ dt{color:var(--muted)}
 dd{margin:0}
 .map{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;line-height:0}
 .map iframe{width:100%;height:280px;border:0}
+.flash{background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:12px;padding:12px 14px;margin:16px 0}
+.chat-fab{position:fixed;inset-inline-start:18px;bottom:18px;z-index:50;background:var(--accent);color:var(--accent-ink);
+  border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.chat-panel{position:fixed;inset-inline-start:18px;bottom:18px;z-index:51;width:360px;max-width:calc(100vw - 24px);
+  height:520px;max-height:calc(100vh - 36px);background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.chat-panel[hidden]{display:none}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-head b{font-size:15px}
+.chat-head button{background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+.chat-body{flex:1 1 auto;min-height:0;overflow:auto;background:var(--panel-2)}
+.chat-body iframe{width:100%;height:100%;border:0;display:block}
+.chat-body .empty-chat{padding:18px;color:var(--muted);font-size:14px}
+.chat-lead{display:grid;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chat-lead input{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit}
+.chat-lead button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.chat-wa{display:block;text-align:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+@media (max-width:560px){.chat-panel{inset:auto 0 0 0;width:100%;max-width:100%;height:78vh;border-radius:16px 16px 0 0}}
 footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (max-width:760px){.detail{grid-template-columns:1fr}}
 `;
+
+function chatPanel(brand: Brand, path: string): string {
+  if (!brand.chatOn || !brand.chatEmbed) return "";
+  const embed = brand.chatEmbed.trim();
+  const inner = /^https?:\/\//i.test(embed)
+    ? `<iframe src="${esc(embed)}" title="شات ${esc(brand.name)}" loading="lazy" allow="clipboard-write"></iframe>`
+    : embed;
+  const wa = waLink(brand.whatsapp, `مرحبا ${brand.name}، كنت بسأل في الشات وعايز أكمل معاك`);
+  return `<button class="chat-fab" type="button" id="chatOpen" aria-expanded="false" aria-controls="chatPanel">اسأل المعرض</button>
+<section class="chat-panel" id="chatPanel" hidden aria-label="شات ${esc(brand.name)}">
+  <div class="chat-head"><b dir="auto">اسأل ${esc(brand.name)}</b>
+    <button type="button" id="chatClose" aria-label="اقفل الشات">×</button></div>
+  <div class="chat-body">${inner}</div>
+  <form class="chat-lead" method="post" action="/d/${esc(brand.slug)}/lead">
+    <input type="hidden" name="path" value="${esc(path)}">
+    <input name="name" placeholder="اسمك" required maxlength="60" autocomplete="name">
+    <input name="phone" placeholder="رقم تليفونك" required maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel">
+    <input name="car" placeholder="عربية معينة؟ (اختياري)" maxlength="120">
+    <button type="submit">سيب رقمك والمعرض يكلمك</button>
+  </form>
+  ${wa ? `<a class="chat-wa" href="${esc(wa)}" target="_blank" rel="noopener">مش عايز تسيب رقمك؟ كلم المعرض على واتساب</a>` : ""}
+</section>
+<script>(function(){var o=document.getElementById('chatOpen'),p=document.getElementById('chatPanel'),c=document.getElementById('chatClose');
+if(!o||!p)return;function show(v){p.hidden=!v;o.style.display=v?'none':'block';o.setAttribute('aria-expanded',v?'true':'false');}
+o.addEventListener('click',function(){show(true);});if(c)c.addEventListener('click',function(){show(false);o.focus();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)show(false);});})();</script>`;
+}
 
 function shell(brand: Brand, nav: Nav, title: string, body: string): string {
   const accent = safeColor(brand.color);
@@ -150,8 +198,9 @@ ${brand.hasLogo ? `<link rel="icon" href="${base}/logo">` : ""}
   <a class="brand" href="${base}">${logo}<b dir="auto">${esc(brand.name)}</b></a>
   <nav>${link(base, "home", "الرئيسية")}${link(`${base}/cars`, "cars", "العربيات")}${link(`${base}/about`, "about", "من نحن")}${link(`${base}/contact`, "contact", "اتصل بنا")}</nav>
 </div></header>
-<main><div class="wrap">${body}</div></main>
+<main><div class="wrap">${brand.flash ? `<div class="flash">${esc(brand.flash)}</div>` : ""}${body}</div></main>
 <footer><div class="wrap">${footerBits.map((b) => `<span dir="auto">${b}</span>`).join("")}</div></footer>
+${chatPanel(brand, `/${nav === "home" ? `d/${brand.slug}` : `d/${brand.slug}/${nav === "cars" ? "cars" : nav}`}`)}
 </body>
 </html>`;
 }

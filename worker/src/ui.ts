@@ -71,7 +71,7 @@ function layout(title: string, body: string, dealer?: UiDealer): string {
   const top = dealer
     ? `<header class="top"><div class="wrap">
         <span class="brand" dir="auto">${esc(dealer.name)}</span>
-        <span class="who">لوحة التحكم · <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">صفحة المعرض</a> · <a href="/brand">هوية المعرض</a> · <a href="/account">الحساب</a></span>
+        <span class="who">لوحة التحكم · <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">صفحة المعرض</a> · <a href="/leads">العملاء</a> · <a href="/brand">هوية المعرض</a> · <a href="/chat">الشات</a> · <a href="/account">الحساب</a></span>
         <form class="inline" method="post" action="/logout"><button class="ghost" type="submit">خروج</button></form>
       </div></header>`
     : "";
@@ -163,11 +163,97 @@ function carBlock(car: UiCar): string {
   </div>`;
 }
 
-export function dashboardPage(dealer: UiDealer, cars: UiCar[], opts: { error?: string; ok?: string } = {}): string {
+export type UiLead = {
+  id: string;
+  name: string;
+  phone: string;
+  car_title: string | null;
+  created_at: string;
+  seen_at: string | null;
+};
+
+const when = (iso: string): string => {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const waFrom = (phone: string): string => `https://wa.me/${phone.replace(/[^\d]/g, "")}`;
+
+export function leadsPage(dealer: UiDealer, leads: UiLead[]): string {
+  const rows = leads
+    .map(
+      (lead) => `<tr>
+      <td dir="auto">${esc(lead.name)}${lead.seen_at ? "" : ' <span class="pill live">جديد</span>'}</td>
+      <td dir="ltr"><a href="tel:${esc(lead.phone)}">${esc(lead.phone)}</a></td>
+      <td dir="auto">${lead.car_title ? esc(lead.car_title) : `<span class="muted">مش محدد</span>`}</td>
+      <td class="muted" dir="ltr">${esc(when(lead.created_at))}</td>
+      <td><a href="${esc(waFrom(lead.phone))}" target="_blank" rel="noopener">واتساب</a></td>
+    </tr>`,
+    )
+    .join("");
+  const body = `<h1>العملاء المهتمين</h1>
+  <p class="muted">كل واحد ساب رقمه على صفحة معرضك. اللي عليه علامة "جديد" محدش فتحه قبل كده.</p>
+  ${
+    leads.length
+      ? `<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead><tr class="muted"><th style="text-align:start;padding:8px">الاسم</th><th style="text-align:start;padding:8px">التليفون</th><th style="text-align:start;padding:8px">العربية</th><th style="text-align:start;padding:8px">الوقت</th><th style="text-align:start;padding:8px"></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`
+      : `<p class="empty">لسه مفيش عملاء سابوا أرقامهم.</p>`
+  }`;
+  return layout("العملاء المهتمين", body, dealer);
+}
+
+export function chatPage(dealer: UiDealer & { chatora_key: string | null; chatora_on: number }, opts: { error?: string; ok?: string } = {}): string {
+  const on = dealer.chatora_on === 1 && !!dealer.chatora_key;
+  const body = `<h1>شات المعرض</h1>
+  ${notice(opts.error, opts.ok)}
+  <p class="muted">الشات ده بيشتغل على حساب chatora بتاعك إنت. من Chatora: Settings ← Web chat، خد كود التضمين أو اللينك وحطه هنا.</p>
+  <form class="card" method="post" action="/chat">
+    <label for="chatora_key">كود الشات أو لينكه</label>
+    <textarea id="chatora_key" name="chatora_key" rows="5" maxlength="4000" dir="ltr" placeholder="https://chatora.us.ci/embed/...  أو  <script src=...>">${esc(dealer.chatora_key ?? "")}</textarea>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px">
+      <input type="checkbox" name="chatora_on" ${on ? "checked" : ""} style="width:auto">
+      <span>شغّل الشات على صفحات المعرض</span>
+    </label>
+    <div style="margin-top:16px"><button type="submit">احفظ</button></div>
+  </form>
+  <div class="card">
+    <h2 style="margin-top:0">الشات بيرشح من مخزونك إنت</h2>
+    <p class="muted">لو الزائر قال ميزانيته، الشات بيسأل المنصة عن العربيات المتاحة في حدودها ويرشح واحدة بالاسم والسعر. لو مخزونك فاضي أو مفيش مطابق، بيقول كده ويحوّله للواتساب، ومش بيخترع عربية.</p>
+    <p class="muted">اللينك اللي الفلو بيقرأ منه: <span dir="ltr">/d/${esc(dealer.slug)}/match?budget=1200000</span></p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">كل زائر بيسيب رقمه</h2>
+    <p class="muted">بيتحفظ في <a href="/leads">العملاء المهتمين</a> مع العربية اللي كان بيسأل عنها، وجنبه زر واتساب وزر اتصال.</p>
+  </div>`;
+  return layout("شات المعرض", body, dealer);
+}
+
+export function dashboardPage(
+  dealer: UiDealer,
+  cars: UiCar[],
+  opts: { error?: string; ok?: string; newLeads?: number; lastLead?: UiLead | null } = {},
+): string {
   const list = cars.length ? cars.map(carBlock).join("\n") : `<p class="empty">لسه مضفتش عربيات. ابدأ من الفورم اللي تحت.</p>`;
+  const leadCard = `<div class="card" style="display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0 0 4px">العملاء المهتمين</h2>
+      <p class="muted" style="margin:0">${
+        opts.lastLead
+          ? `آخر عميل: <b dir="auto">${esc(opts.lastLead.name)}</b>${opts.lastLead.car_title ? ` · ${esc(opts.lastLead.car_title)}` : ""} · <span dir="ltr">${esc(when(opts.lastLead.created_at))}</span>`
+          : "لسه مفيش حد ساب رقمه."
+      }</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="pill ${opts.newLeads ? "live" : ""}">${opts.newLeads ?? 0} جديد</span>
+      <a class="pill" href="/leads">افتح القايمة</a>
+    </div>
+  </div>`;
   const body = `<h1>عربيات ${esc(dealer.name)}</h1>
   ${notice(opts.error, opts.ok)}
   <p class="muted">صفحتك العامة: <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">/d/${esc(dealer.slug)}</a></p>
+  ${leadCard}
   <h2>عربياتك (${cars.length})</h2>
   ${list}
   <h2>أضف عربية جديدة</h2>

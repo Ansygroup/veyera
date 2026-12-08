@@ -58,6 +58,74 @@ export async function updateBrand(db: D1Database, dealerId: string, brand: Brand
     .run();
 }
 
+export type LeadInput = { name: string; phone: string; carId: string | null; carTitle: string | null; message: string | null };
+
+export type LeadRow = {
+  id: string;
+  dealer_id: string;
+  car_id: string | null;
+  car_title: string | null;
+  name: string;
+  phone: string;
+  message: string | null;
+  created_at: string;
+  seen_at: string | null;
+};
+
+export async function addLead(db: D1Database, dealerId: string, lead: LeadInput): Promise<LeadRow> {
+  const row: LeadRow = {
+    id: newId("lead"),
+    dealer_id: dealerId,
+    car_id: lead.carId,
+    car_title: lead.carTitle,
+    name: lead.name,
+    phone: lead.phone,
+    message: lead.message,
+    created_at: new Date().toISOString(),
+    seen_at: null,
+  };
+  await db
+    .prepare(
+      "INSERT INTO dealer_leads (id, dealer_id, car_id, car_title, name, phone, message, created_at, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+    )
+    .bind(row.id, row.dealer_id, row.car_id, row.car_title, row.name, row.phone, row.message, row.created_at)
+    .run();
+  return row;
+}
+
+export async function listLeads(db: D1Database, dealerId: string, limit = 100): Promise<LeadRow[]> {
+  const res = await db
+    .prepare("SELECT * FROM dealer_leads WHERE dealer_id = ? ORDER BY created_at DESC LIMIT ?")
+    .bind(dealerId, limit)
+    .all<LeadRow>();
+  return res.results;
+}
+
+export async function countNewLeads(db: D1Database, dealerId: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT COUNT(*) AS n FROM dealer_leads WHERE dealer_id = ? AND seen_at IS NULL")
+    .bind(dealerId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+export async function markLeadsSeen(db: D1Database, dealerId: string): Promise<void> {
+  await db.prepare("UPDATE dealer_leads SET seen_at = ? WHERE dealer_id = ? AND seen_at IS NULL").bind(new Date().toISOString(), dealerId).run();
+}
+
+export async function setChatora(db: D1Database, dealerId: string, key: string | null, on: boolean): Promise<void> {
+  await db.prepare("UPDATE dealers SET chatora_key = ?, chatora_on = ? WHERE id = ?").bind(key, on ? 1 : 0, dealerId).run();
+}
+
+/** Published cars that fit a visitor's budget, for the chat's recommendation. */
+export async function matchCars(db: D1Database, dealerId: string, budget: number | null, limit = 3): Promise<CarRow[]> {
+  const sql = budget
+    ? "SELECT * FROM cars WHERE dealer_id = ? AND status = 'published' AND price > 0 AND price <= ? ORDER BY price ASC LIMIT ?"
+    : "SELECT * FROM cars WHERE dealer_id = ? AND status = 'published' ORDER BY created_at DESC LIMIT ?";
+  const stmt = budget ? db.prepare(sql).bind(dealerId, budget, limit) : db.prepare(sql).bind(dealerId, limit);
+  return (await stmt.all<CarRow>()).results;
+}
+
 export async function setLogo(db: D1Database, dealerId: string, contentType: string, bytes: Uint8Array): Promise<void> {
   await db.prepare("UPDATE dealers SET logo_type = ?, logo_bytes = ? WHERE id = ?").bind(contentType, bytes, dealerId).run();
 }
