@@ -16,7 +16,7 @@ export type PageCar = {
 
 export type PageDealer = { name: string; slug: string };
 
-const esc = (value: string): string =>
+export const esc = (value: string): string =>
   value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
 const money = (value: number): string => new Intl.NumberFormat("en-US").format(value);
