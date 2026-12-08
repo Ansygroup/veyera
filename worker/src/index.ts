@@ -4,7 +4,7 @@
 // never from anything the client sends.
 
 import { clearCookie, cookies, HttpError, json, readJson, setCookie, unauthorized } from "./http";
-import { SESSION_COOKIE, verifyPassword } from "./auth";
+import { SESSION_COOKIE, hashPassword, verifyPassword } from "./auth";
 import {
   Conflict,
   MAX_PHOTOS_PER_CAR,
@@ -16,8 +16,10 @@ import {
   createSession,
   deleteCar,
   deletePhoto,
+  deleteOtherSessions,
   deleteSession,
   findDealerByEmail,
+  findDealerRowById,
   findDealerBySlug,
   getCar,
   getPhoto,
@@ -26,13 +28,14 @@ import {
   listCars,
   listPhotos,
   sessionDealer,
+  setDealerPassword,
   storedPassword,
   updateCar,
   type Dealer,
 } from "./db";
 import { carFields, dealerName, email as readEmail, password as readPassword, photoContentType } from "./validate";
 import { showroomHtml, type PageCar } from "./page";
-import { authPage, dashboardPage, errorPage, type UiCar } from "./ui";
+import { accountPage, authPage, dashboardPage, errorPage, type UiCar } from "./ui";
 
 export interface Env {
   DB: D1Database;
@@ -303,6 +306,33 @@ async function logoutSubmit({ req, env }: Ctx): Promise<Response> {
   return REDIRECT("/login", { "set-cookie": clearCookie(SESSION_COOKIE, env.SECURE_COOKIES !== "0") });
 }
 
+const PASSWORD_MIN = 10;
+
+async function accountView({ req, env, url }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  return page(accountPage(dealer, { error: url.searchParams.get("err") ?? undefined, ok: url.searchParams.get("ok") ?? undefined }));
+}
+
+async function accountSubmit({ req, env }: Ctx): Promise<Response> {
+  const dealer = await currentDealer(req, env);
+  if (!dealer) return REDIRECT("/login");
+  const form = await formBody(req);
+  const current = form.current ?? "";
+  const next = form.next ?? "";
+  const confirm = form.confirm ?? "";
+  const back = (message: string) => REDIRECT(`/account?err=${encodeURIComponent(message)}`);
+  if (next.length < PASSWORD_MIN) return back(`الباسورد الجديد لازم ${PASSWORD_MIN} حروف على الأقل`);
+  if (next !== confirm) return back("الباسورد الجديد وتأكيده مش زي بعض");
+  const row = await findDealerRowById(env.DB, dealer.id);
+  if (!row || !(await verifyPassword(current, storedPassword(row)))) return back("الباسورد القديم غلط");
+  await setDealerPassword(env.DB, dealer.id, await hashPassword(next));
+  const token = cookies(req)[SESSION_COOKIE] ?? "";
+  const closed = await deleteOtherSessions(env.DB, dealer.id, token);
+  const ok = closed ? `الباسورد اتغير، وقفلنا ${closed} جلسة تانية` : "الباسورد اتغير";
+  return REDIRECT(`/account?ok=${encodeURIComponent(ok)}`);
+}
+
 async function dashboard({ req, env, url }: Ctx): Promise<Response> {
   const dealer = await currentDealer(req, env);
   if (!dealer) return REDIRECT("/login");
@@ -419,6 +449,8 @@ const routes: Array<[string, string, (ctx: Ctx) => Promise<Response>]> = [
   ["GET", "/signup", signupPage],
   ["POST", "/signup", signupSubmit],
   ["POST", "/logout", logoutSubmit],
+  ["GET", "/account", accountView],
+  ["POST", "/account", accountSubmit],
   ["GET", "/dashboard", dashboard],
   ["POST", "/dashboard/cars", dashboardCreateCar],
   ["POST", "/dashboard/cars/:id", dashboardUpdateCar],

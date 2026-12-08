@@ -56,7 +56,7 @@ function layout(title: string, body: string, dealer?: UiDealer): string {
   const top = dealer
     ? `<header class="top"><div class="wrap">
         <span class="brand" dir="auto">${esc(dealer.name)}</span>
-        <span class="who">لوحة التحكم · <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">صفحة المعرض</a></span>
+        <span class="who">لوحة التحكم · <a href="/d/${esc(dealer.slug)}" target="_blank" rel="noopener">صفحة المعرض</a> · <a href="/account">الحساب</a></span>
         <form class="inline" method="post" action="/logout"><button class="ghost" type="submit">خروج</button></form>
       </div></header>`
     : "";
@@ -147,6 +147,23 @@ export function dashboardPage(dealer: UiDealer, cars: UiCar[], opts: { error?: s
   <h2>أضف عربية جديدة</h2>
   ${carForm("/dashboard/cars")}`;
   return layout(`لوحة تحكم ${dealer.name}`, body, dealer);
+}
+
+export function accountPage(dealer: UiDealer, opts: { error?: string; ok?: string } = {}): string {
+  const body = `<div class="auth"><h1>حساب ${esc(dealer.name)}</h1>
+  ${notice(opts.error, opts.ok)}
+  <form class="card" method="post" action="/account">
+    <label for="current">الباسورد القديم</label>
+    <input id="current" name="current" type="password" required autocomplete="current-password">
+    <label for="next">الباسورد الجديد (10 حروف على الأقل)</label>
+    <input id="next" name="next" type="password" required minlength="10" autocomplete="new-password">
+    <label for="confirm">تأكيد الباسورد الجديد</label>
+    <input id="confirm" name="confirm" type="password" required minlength="10" autocomplete="new-password">
+    <div style="margin-top:16px"><button type="submit">غيّر الباسورد</button></div>
+  </form>
+  <p class="muted">بعد التغيير بنقفل أي جلسة تانية مفتوحة على الحساب، والجلسة اللي إنت عليها دي بتفضل شغالة.</p>
+  <p class="muted"><a href="/dashboard">رجوع للوحة التحكم</a></p></div>`;
+  return layout(`حساب ${dealer.name}`, body, dealer);
 }
 
 export function errorPage(message: string): string {

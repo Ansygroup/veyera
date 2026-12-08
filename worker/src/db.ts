@@ -109,6 +109,27 @@ export async function findDealerByEmail(db: D1Database, email: string): Promise<
   return (await db.prepare("SELECT * FROM dealers WHERE email = ?").bind(email).first<DealerRow>()) ?? null;
 }
 
+export async function findDealerRowById(db: D1Database, id: string): Promise<DealerRow | null> {
+  return (await db.prepare("SELECT * FROM dealers WHERE id = ?").bind(id).first<DealerRow>()) ?? null;
+}
+
+export async function setDealerPassword(db: D1Database, dealerId: string, stored: StoredPassword): Promise<void> {
+  await db
+    .prepare("UPDATE dealers SET password_hash = ?, password_salt = ? WHERE id = ?")
+    .bind(stored.hash, stored.salt, dealerId)
+    .run();
+}
+
+/** Drops every session of a dealer except the one that made the change. */
+export async function deleteOtherSessions(db: D1Database, dealerId: string, keepToken: string): Promise<number> {
+  const keep = await sha256Hex(keepToken);
+  const res = await db
+    .prepare("DELETE FROM sessions WHERE dealer_id = ? AND token_hash != ?")
+    .bind(dealerId, keep)
+    .run();
+  return res.meta.changes ?? 0;
+}
+
 export function storedPassword(row: DealerRow): StoredPassword {
   return { hash: row.password_hash, salt: row.password_salt, iterations: row.password_iterations ?? DEFAULT_ITERATIONS };
 }
