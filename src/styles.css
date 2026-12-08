@@ -1900,3 +1900,13 @@ button { cursor: pointer; }
   .showroom-accent .spec-grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 }
 .showroom-accent .spec-grid div:first-child { border-left: 0; padding-left: 0; }
+
+/* the showroom's own page: the stock grid takes the whole container, the
+   contact buttons sit in the info column, and nothing trails past the content */
+.page.showroom { padding-bottom: 40px; }
+.showroom-info .showroom-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
+.showroom .dgrid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+@media (max-width: 720px) { .showroom .dgrid { grid-template-columns: 1fr; } }
+
+.dealer-logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dealer-logo-thumb { width: 42px; height: 42px; border-radius: 12px; object-fit: contain; background: var(--glass-2); flex: none; }

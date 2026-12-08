@@ -421,21 +421,31 @@ export default function DealerDashboard() {
           <div className="dealer-form-row">
             <div className="field">
               <span>{t("Logo", "الشعار")}</span>
-              <label className="dealer-logo-add">
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => void pickLogo(e.target.files?.[0])}
-                  disabled={brandBusy}
-                />
-                <span>
-                  {brandBusy
-                    ? t("Uploading…", "برفع…")
-                    : dealer.logo_url
-                      ? t("Change the logo", "غيّر الشعار")
-                      : t("Upload a logo", "ارفع شعار")}
-                </span>
-              </label>
+              <div className="dealer-logo-row">
+                {dealer.logo_url ? (
+                  <img className="dealer-logo-thumb" src={dealer.logo_url} alt={t("Your logo", "شعارك")} />
+                ) : null}
+                <label className="dealer-logo-add">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => void pickLogo(e.target.files?.[0])}
+                    disabled={brandBusy}
+                  />
+                  <span>
+                    {brandBusy
+                      ? t("Uploading…", "برفع…")
+                      : dealer.logo_url
+                        ? t("Change the logo", "غيّر الشعار")
+                        : t("Upload a logo", "ارفع شعار")}
+                  </span>
+                </label>
+                {dealer.logo_url ? (
+                  <button className="btn btn-ghost small" type="button" onClick={dropLogo} disabled={brandBusy}>
+                    {t("Remove", "شيل")}
+                  </button>
+                ) : null}
+              </div>
             </div>
             <label className="field">
               <span>{t("Brand colour", "لون المعرض")}</span>
@@ -446,14 +456,6 @@ export default function DealerDashboard() {
               />
             </label>
           </div>
-          {dealer.logo_url ? (
-            <div className="dealer-brand-logo">
-              <img src={dealer.logo_url} alt={t("Your logo", "شعارك")} />
-              <button className="btn btn-ghost" type="button" onClick={dropLogo} disabled={brandBusy}>
-                {t("Remove the logo", "شيل الشعار")}
-              </button>
-            </div>
-          ) : null}
           <div className="dealer-form-row">
             <label className="field">
               <span>{t("Address", "العنوان")}</span>

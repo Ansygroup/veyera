@@ -136,24 +136,24 @@ export default function DealerShowroom() {
                 {dealer.about}
               </p>
             ) : null}
+            <div className="showroom-actions">
+            {wa ? (
+              <a className="btn btn-primary" href={wa} target="_blank" rel="noreferrer">
+                {t("WhatsApp", "واتساب")}
+              </a>
+            ) : null}
+            {dealer.phone ? (
+              <a className="btn btn-ghost" href={`tel:${dealer.phone.replace(/\s+/g, "")}`}>
+                <bdi>{dealer.phone}</bdi>
+              </a>
+            ) : null}
+            {dealer.map_url ? (
+              <a className="btn btn-ghost" href={dealer.map_url} target="_blank" rel="noreferrer">
+                {t("Open the map", "افتح الخريطة")}
+              </a>
+            ) : null}
+            </div>
           </div>
-        </div>
-        <div className="showroom-actions">
-          {dealer.phone ? (
-            <a className="btn btn-ghost" href={`tel:${dealer.phone.replace(/\s+/g, "")}`}>
-              {t("Call", "اتصل")} {dealer.phone}
-            </a>
-          ) : null}
-          {wa ? (
-            <a className="btn btn-primary" href={wa} target="_blank" rel="noreferrer">
-              {t("WhatsApp", "واتساب")}
-            </a>
-          ) : null}
-          {dealer.map_url ? (
-            <a className="btn btn-ghost" href={dealer.map_url} target="_blank" rel="noreferrer">
-              {t("Open the map", "افتح الخريطة")}
-            </a>
-          ) : null}
         </div>
       </header>
 
