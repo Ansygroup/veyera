@@ -37,9 +37,24 @@ button.danger{background:transparent;color:var(--danger);border:1px solid var(--
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row > *{flex:1 1 180px}
 .car{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.thumbs form{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0}
-.thumbs img{width:132px;height:99px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.car-card{max-width:720px;margin-inline-end:auto}
+.car-main{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.car-media{flex:0 0 210px;display:flex;flex-direction:column;gap:6px}
+.car-media form{display:block;margin:0}
+.car-media .main{width:210px;height:158px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.car-media .placeholder{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;background:var(--panel-2)}
+.car-media button{padding:4px 10px;font-size:12px;margin-top:6px}
+.car-info{flex:1 1 220px;min-width:0}
+.car-info h2{margin:0 0 6px;font-size:17px}
+.car-info p{margin:0 0 8px}
+.car-info form{margin-top:10px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs form{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0}
+.thumbs img{width:64px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.thumbs button{padding:2px 8px;font-size:11px}
+form.upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+form.upload input{flex:1 1 200px}
+form.upload button{flex:0 0 auto}
 img{max-width:100%;height:auto}
 .auth{max-width:460px;margin:32px auto 0}
 .auth h1{text-align:center}
@@ -106,32 +121,43 @@ const carForm = (action: string, car?: UiCar): string => `<form class="card" met
 </form>`;
 
 function carBlock(car: UiCar): string {
-  const price = car.price === null ? "السعر مش محدد" : `${new Intl.NumberFormat("en-US").format(car.price)} ج.م`;
-  const thumbs = car.photos.length
-    ? `<div class="thumbs">${car.photos
+  const n = (v: number) => new Intl.NumberFormat("en-US").format(v);
+  const price = car.price === null ? "السعر مش محدد" : `${n(car.price)} ج.م`;
+  const meta = [price, car.year ? String(car.year) : "", car.mileage !== null ? `${n(car.mileage)} كم` : ""]
+    .filter(Boolean)
+    .join(" · ");
+  const [main, ...rest] = car.photos;
+  const mainPhoto = main
+    ? `<form method="post" action="/dashboard/cars/${esc(car.id)}/photos/${esc(main.id)}/delete">
+        <img class="main" src="/media/${esc(main.id)}" alt="">
+        <button class="danger" type="submit">امسح الصورة</button>
+      </form>`
+    : `<div class="main placeholder">مفيش صورة</div>`;
+  const thumbs = rest.length
+    ? `<div class="thumbs">${rest
         .map(
-          (p) => `<form class="inline" method="post" action="/dashboard/cars/${esc(car.id)}/photos/${esc(p.id)}/delete">
-            <img src="/media/${esc(p.id)}" alt=""><br><button class="danger" type="submit" style="margin-top:6px;padding:4px 10px;font-size:12px">امسح</button>
+          (p) => `<form method="post" action="/dashboard/cars/${esc(car.id)}/photos/${esc(p.id)}/delete">
+            <img src="/media/${esc(p.id)}" alt="">
+            <button class="danger" type="submit">امسح</button>
           </form>`,
         )
         .join("")}</div>`
-    : `<p class="muted">مفيش صور لسه.</p>`;
-  return `<div class="card">
-    <div class="car">
-      <div>
-        <h2 style="margin:0 0 6px" dir="auto">${esc(car.title)}</h2>
-        <p class="muted" style="margin:0">${price}${car.year ? ` · ${car.year}` : ""}${car.mileage !== null ? ` · ${new Intl.NumberFormat("en-US").format(car.mileage)} كم` : ""}</p>
+    : "";
+  return `<div class="card car-card">
+    <div class="car-main">
+      <div class="car-media">${mainPhoto}${thumbs}</div>
+      <div class="car-info">
+        <h2 dir="auto">${esc(car.title)}</h2>
+        <p class="muted">${meta}</p>
         <span class="pill ${car.status === "published" ? "live" : ""}">${car.status === "published" ? "منشورة" : "مسودة"}</span>
+        <form method="post" action="/dashboard/cars/${esc(car.id)}/delete">
+          <button class="danger" type="submit">امسح العربية</button>
+        </form>
       </div>
-      <form class="inline" method="post" action="/dashboard/cars/${esc(car.id)}/delete">
-        <button class="danger" type="submit">امسح العربية</button>
-      </form>
     </div>
-    ${thumbs}
-    <form class="inline" method="post" action="/dashboard/cars/${esc(car.id)}/photos" enctype="multipart/form-data" style="margin-top:12px">
-      <label for="p-${esc(car.id)}">أضف صورة (jpeg أو png أو webp، أقصى 900 كيلو)</label>
-      <div class="row"><input id="p-${esc(car.id)}" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
-      <div style="flex:0 0 auto"><button type="submit">ارفع الصورة</button></div></div>
+    <form class="upload" method="post" action="/dashboard/cars/${esc(car.id)}/photos" enctype="multipart/form-data">
+      <input id="p-${esc(car.id)}" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="أضف صورة (jpeg أو png أو webp، أقصى 900 كيلو)" required>
+      <button type="submit">ارفع صورة</button>
     </form>
     <details style="margin-top:14px"><summary class="muted">تعديل بيانات العربية</summary>${carForm(`/dashboard/cars/${esc(car.id)}`, car)}</details>
   </div>`;
